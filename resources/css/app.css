@@ -1,0 +1,83 @@
+/*
+ * EAMS styles — Bootstrap 5 (SRS §21) + self-hosted Noto fonts (T-09).
+ * Noto Sans covers Latin; Noto Sans Devanagari covers Hindi. Both are
+ * served from this app (no third-party font CDN).
+ */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.min.css';
+
+@import '@fontsource/noto-sans/400.css';
+@import '@fontsource/noto-sans/500.css';
+@import '@fontsource/noto-sans/700.css';
+@import '@fontsource/noto-sans-devanagari/400.css';
+@import '@fontsource/noto-sans-devanagari/500.css';
+@import '@fontsource/noto-sans-devanagari/700.css';
+
+:root {
+    --eams-font-latin: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --eams-font-devanagari: 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', sans-serif;
+    --bs-body-font-family: var(--eams-font-latin), var(--eams-font-devanagari);
+    --eams-sidebar-width: 16rem;
+    --eams-topbar-height: 3.6rem;
+}
+
+/* Hindi pages: prefer Devanagari metrics (line height for matras). */
+:lang(hi) {
+    --bs-body-font-family: var(--eams-font-devanagari), var(--eams-font-latin);
+    --bs-body-line-height: 1.7;
+}
+
+body {
+    font-family: var(--bs-body-font-family);
+}
+
+/* Layout: admin / member sidebar on large screens, offcanvas on small. */
+.eams-sidebar {
+    width: var(--eams-sidebar-width);
+}
+
+@media (min-width: 992px) {
+    .eams-sidebar {
+        flex-shrink: 0;
+        position: sticky;
+        top: var(--eams-topbar-height); /* below the sticky top bar */
+        height: calc(100vh - var(--eams-topbar-height));
+        overflow-y: auto;
+    }
+}
+
+/* A long organization name wraps instead of making phones zoom out. */
+@media (max-width: 991.98px) {
+    .navbar .navbar-brand {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+}
+
+/* Wide content (tables) scrolls inside the page instead of squeezing the menu. */
+.eams-sidebar + main {
+    min-width: 0;
+}
+
+.eams-sidebar .nav-link {
+    border-radius: var(--bs-border-radius);
+}
+
+.eams-sidebar .nav-link.active {
+    background-color: var(--bs-primary);
+    color: #fff;
+}
+
+.eams-editor {
+    min-height: 14rem;
+    max-height: 32rem;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+/* Visible keyboard focus everywhere (accessibility). */
+:focus-visible {
+    outline: 3px solid rgba(var(--bs-primary-rgb), 0.6);
+    outline-offset: 2px;
+}

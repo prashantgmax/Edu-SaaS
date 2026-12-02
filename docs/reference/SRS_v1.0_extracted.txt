@@ -1,0 +1,376 @@
+PROJECT SPECIFICATION
+EDUCATION ASSOCIATION
+Membership & Election
+Management System
+SOFTWARE REQUIREMENT SPECIFICATION
+<<TABLE>>
+ |  | 
+<<END TABLE>>
+<<TABLE>>
+DOCUMENT DETAILS | SPECIFICATION
+Document Version | 1.0
+Document Status | Initial Development Specification
+Application Platform | Web Application
+Future Platform | Android Application
+Technology | Laravel 12 • MySQL • Bootstrap 5
+Languages | Hindi & English
+<<END TABLE>>
+Prepared for Education Sector Associations, Teachers Associations
+and Educational Federations
+[Heading1] DOCUMENT CONTROL
+<<TABLE>>
+Item | Details
+Document Title | Education Association Membership & Election Management System – SRS
+Version | 1.0
+Document Type | Software Requirement Specification
+Primary Platform | Responsive Web Application
+Future Extension | Android Application using the same backend APIs
+Status | Initial specification for review and development planning
+<<END TABLE>>
+[Heading1] TABLE OF CONTENTS
+1. Project Introduction
+2. Project Scope
+3. User Roles & Permissions
+4. Member Registration Module
+5. Membership Management Module
+6. Member Dashboard
+7. Membership Payment Module
+8. Election Management Module
+9. Candidate Nomination Module
+10. Voter Management Module
+11. Online Voting Module
+12. Election Result Module
+13. Notification Module
+14. Admin Dashboard
+15. Public Website Module
+16. Reports & Analytics
+17. Support & Helpdesk
+18. Database Requirements
+19. Non-Functional Requirements
+20. Security Requirements
+21. Technology Stack
+22. Development Timeline
+23. Testing & Quality Assurance
+24. Future Android Application
+25. Project Acceptance Criteria
+26. Final Project Deliverables
+[Heading1] 1. PROJECT INTRODUCTION
+[Heading2] 1.1 Project Overview
+Education Association Membership & Election Management System एक Centralized Web-Based Software होगा, जिसे Education Sector की संस्था, Teachers Association या Educational Federation के Membership और Election Management को डिजिटल बनाने के लिए विकसित किया जाएगा।
+सदस्य Online Registration कर सकेंगे, Membership प्राप्त कर सकेंगे और केवल National Level Elections में भाग ले सकेंगे। सिस्टम में Member Registration, Membership Verification, Digital ID Card, Candidate Nomination, Voter Management, Online Voting और Election Result Management शामिल होंगे।
+[Heading2] 1.2 Project Objectives
+[ListBullet] संस्था की Membership प्रक्रिया को Online करना और Centralized Member Database बनाना।
+[ListBullet] प्रत्येक सदस्य को Unique Membership ID और Digital Membership Card देना।
+[ListBullet] एक Centralized Administration System के माध्यम से संस्था के सभी कार्य Manage करना।
+[ListBullet] Election Creation, Candidate Nomination और Voter Eligibility को डिजिटल बनाना।
+[ListBullet] Secure Online Voting, Vote Counting और Result Declaration उपलब्ध कराना।
+[ListBullet] सभी महत्वपूर्ण गतिविधियों का Audit Trail और Reports बनाए रखना।
+[Heading1] 2. PROJECT SCOPE
+[Heading2] 2.1 Included Scope
+[ListBullet] Public Website और Responsive Web Application
+[ListBullet] Member Registration, OTP Verification और Member Dashboard
+[ListBullet] Membership Approval, Renewal, Fee Management और Digital ID Card
+[ListBullet] QR Code Based Membership Verification
+[ListBullet] Location Master और Role-Based Access Management
+[ListBullet] Election Creation, Election Positions और Election Schedule
+[ListBullet] Candidate Nomination Form (केवल छह निर्धारित Fields)
+[ListBullet] Nomination Review, Candidate Approval और Public Candidate List
+[ListBullet] Voter Eligibility, Final Voter List और Online Voting
+[ListBullet] Anonymous Ballot Storage, Vote Counting और Election Results
+[ListBullet] Payment Gateway, WhatsApp / Email / WhatsApp Notifications
+[ListBullet] Reports, PDF / Excel Export, Audit Logs और Support Tickets
+[ListBullet] Future Android App के लिए REST API Architecture
+[Heading2] 2.2 Excluded Scope
+[ListBullet] iOS Application और इस Phase में Android App Development
+[ListBullet] Biometric Voting Hardware या Physical Election Devices
+[ListBullet] Government Election Commission Integration और Aadhaar Authentication API
+[ListBullet] Live Election Streaming, Video Conferencing और Third-Party ERP Integration
+[ListBullet] Independent Legal Opinion या External Cybersecurity Certification
+[Heading1] 3. USER ROLES & PERMISSIONS
+<<TABLE>>
+Role | Responsibilities / Permissions
+Super Admin | Complete software, users, settings, membership and election control
+Election Officer | Assigned election configuration and operational management
+Verification Officer | Member and nomination document verification
+Member | Own profile, membership, eligible elections and voting
+Candidate | Nomination submission and candidate information
+<<END TABLE>>
+सभी Users को Role-Based Access Control (RBAC) के माध्यम से उनके निर्धारित Role और Permissions के अनुसार Access मिलेगा। संस्था में कोई अलग National, State, District या Block Admin स्तर नहीं होगा। Super Admin Centralized रूप से Software Manage करेगा। Election Officer केवल Assigned Elections और Verification Officer केवल Assigned Verification Tasks तक सीमित रहेगा। Member और Candidate अपने Account तथा निर्धारित Election सुविधाओं को ही Access कर सकेंगे।
+[Heading1] 4. MEMBER REGISTRATION MODULE
+[Heading2] 4.1 Registration Form
+<<TABLE>>
+Field | Input Type
+Full Name | Text
+Father's / Husband Name | Text
+Date of Birth | Date
+Gender | Dropdown
+Mobile Number | OTP Verification
+Email | Email
+Address | Text Area
+PIN Code | Number
+Education Qualification | Dropdown
+Profession | Dropdown
+Institution Name | Text
+Designation | Dropdown / Text
+Experience | Number
+Profile Photo | Image Upload
+Identity Proof | Document Upload
+<<END TABLE>>
+[Heading2] 4.2 Registration Workflow
+[ListNumber] User Registration Page खोलेगा और आवश्यक Personal Information भरेगा।
+[ListNumber] Mobile OTP Verification और आवश्यक Document Upload करेगा।
+[ListNumber] Membership Plan चुनेगा और Fee लागू होने पर Payment करेगा।
+[ListNumber] Application Submit होने पर Registration Reference Generate होगा।
+[ListNumber] Authorized Admin Application और Documents Verify करेगा।
+[ListNumber] Approval के बाद Unique Membership ID और Digital ID Card Generate होगा।
+[Heading2] 4.3 Membership Status
+Draft • Submitted • Pending Verification • Approved • Rejected • Suspended • Expired
+[Heading1] 5. MEMBERSHIP MANAGEMENT MODULE
+[ListBullet] सभी Members की Search और Profile View।
+[ListBullet] सदस्यों की सामान्य Search सुविधा उपलब्ध होगी; इन विवरणों के आधार पर Filtering उपलब्ध नहीं होगी।
+[ListBullet] Membership Approve / Reject, Suspend और Reactivate करना।
+[ListBullet] Member Profile Correction तथा Permission-Based Editing।
+[ListBullet] Membership Renewal, Payment History और Receipt Management।
+[ListBullet] Bulk Excel Import और PDF / Excel Export।
+[ListBullet] Digital ID Card Generation और QR Verification।
+[Heading2] 5.1 Digital Membership Card
+Approved Member के लिए Digital ID Card Generate होगा। इसमें Organization Logo, Member Photograph, Name, Membership Number, Designation, Institution, Validity और QR Verification URL शामिल होंगे। QR Scan पर केवल संस्था द्वारा अनुमत Verification Information दिखाई जाएगी।
+[Heading1] 6. MEMBER DASHBOARD
+Login के बाद Member को Personal Dashboard मिलेगा। इसमें My Profile, Edit Profile, My Membership, Download ID Card, Renewal, Payment History, Receipts, Available Elections, My Nominations, My Voting, Election Results, Notifications, Password Management और Support Tickets उपलब्ध होंगे।
+[Heading1] 7. MEMBERSHIP PAYMENT MODULE
+[ListBullet] Membership Plan और Fee Configuration
+[ListBullet] Registration Fee तथा Annual / Renewal Fee
+[ListBullet] Payment Gateway Integration
+[ListBullet] Payment Status और Transaction History
+[ListBullet] Automatic Receipt Generation
+[ListBullet] Failed Payment Handling और Refund Records
+[ListBullet] Payment Reports और Reconciliation
+Payment Gateway के रूप में Razorpay या संस्था द्वारा अनुमोदित अन्य Provider उपयोग किया जा सकता है।
+[Heading1] 8. ELECTION MANAGEMENT MODULE
+[Heading2] 8.1 Election Creation
+<<TABLE>>
+Field | Description
+Election Name / Code | Election title and unique identifier
+Election Type | National /
+Description & Rules | Election details and approved rules
+Nomination Start / End | Nomination application window
+Scrutiny Date | Nomination verification date
+Withdrawal Date | Candidate withdrawal deadline
+Final Candidate Date | Final candidate list publication
+Voting Start / End | Voting window
+Result Date | Result declaration date
+<<END TABLE>>
+[Heading2] 8.2 Election Levels
+National Level • • •
+[Heading2] 8.3 Election Positions
+<<TABLE>>
+Position | Level
+National President / Vice President / General Secretary | National
+<<END TABLE>>
+Admin प्रत्येक Election में Positions, Seats, Candidate Eligibility, Geographical Scope और संबंधित Election Rules Configure कर सकेगा।
+[Heading1] 9. CANDIDATE NOMINATION MODULE
+Member अपने Dashboard से Eligible Election के लिए Nomination Apply कर सकेगा। Nomination Form में केवल नीचे दिए गए छह Fields होंगे।
+<<TABLE>>
+No. | Field | Input Type
+1 | Election Name | Dropdown
+2 | Applying For Post | Dropdown
+3 | Manifesto | Rich Text Editor
+4 | Candidate Introduction | Text Area
+5 | Supporting Documents | File Upload
+6 | Nomination Fee (यदि लागू हो) | Payment
+<<END TABLE>>
+[Heading2] 9.1 Automatic Member Information
+Member Name, Membership ID, Mobile Number, Email, Profile Photo, Address Institution Name और Designation Registration Profile से Automatically Fetch होंगे। Member को ये विवरण दोबारा भरने की आवश्यकता नहीं होगी।
+[Heading2] 9.2 Nomination Workflow
+[ListNumber] Member Login करके Available Elections देखेगा।
+[ListNumber] System केवल Eligible Elections और Posts दिखाएगा।
+[ListNumber] Member छह Fields वाला Nomination Form Submit करेगा।
+[ListNumber] Nomination Fee लागू होने पर Payment करेगा।
+[ListNumber] Unique Nomination ID Generate होगी।
+[ListNumber] Election Admin Nomination और Documents Verify करेगा।
+[ListNumber] Approved Candidate Final Candidate List में दिखाई देगा।
+[Heading2] 9.3 Nomination Status & Rules
+Statuses: Submitted • Payment Pending • Under Review • Approved • Rejected • Withdrawn
+[ListBullet] केवल Approved और Eligible Members Nomination कर सकेंगे।
+[ListBullet] एक ही Election / Post के लिए Duplicate Nomination को नियमों के अनुसार रोका जाएगा।
+[ListBullet] Nomination Fee Election या Post के अनुसार Configure होगी।
+[ListBullet] Rejection के समय Reason दर्ज करना अनिवार्य होगा।
+[ListBullet] Approved Candidate की अनुमत जानकारी Public Candidate List में दिखाई जा सकेगी।
+[Heading1] 10. VOTER MANAGEMENT MODULE
+[ListBullet] National Level पर Election-wise Voter Lists।
+[ListBullet] Active Membership और Membership Fee Status Verification।
+[ListBullet] Election-specific Eligibility Rules और Minimum Membership Duration।
+[ListBullet] Final Voter List Approval, Publication और Freeze।
+[ListBullet] Voter List Version History तथा PDF / Excel Export।
+Admin प्रत्येक Election के लिए संस्था के स्वीकृत नियमों के अनुसार Voting Eligibility निर्धारित कर सकेगा। Final Voter List में बदलाव केवल अधिकृत प्रक्रिया और Audit Trail के साथ संभव होगा।
+[Heading1] 11. ONLINE VOTING MODULE
+[Heading2] 11.1 Voting Process
+[ListNumber] Member Login और आवश्यक OTP / Step-up Verification करेगा।
+[ListNumber] System Election-specific Voter Eligibility Check करेगा।
+[ListNumber] Eligible Member को उसके क्षेत्र और पद के अनुसार Ballot दिखाई देगा।
+[ListNumber] Member Candidate Select करके Confirmation Screen देखेगा।
+[ListNumber] Final Submission के बाद Vote Confirmation Reference दिखेगा।
+[ListNumber] उसी Contest में दोबारा Vote करने की अनुमति नहीं होगी।
+[Heading2] 11.2 Voting Security
+[ListBullet] One Eligible Voter = One Vote Per Contest।
+[ListBullet] Voter Eligibility Ledger और Anonymous Ballot Store अलग रहेंगे।
+[ListBullet] Ballot Record में Member Identity या ऐसा Identifier नहीं होगा जिससे चयन को सीधे सदस्य से जोड़ा जा सके।
+[ListBullet] Secure Session Management, HTTPS और Encrypted Data Transmission।
+[ListBullet] Voting Window Enforcement और Duplicate Vote Prevention।
+[ListBullet] Tamper-Evident Audit Logs तथा Independent Security Testing।
+[ListBullet] Election Close होने के बाद Voting Disable और Result Verification।
+Secret Ballot की आवश्यकता होने पर Identity और Vote के बीच तकनीकी Separation अनिवार्य होगी। केवल Login या OTP को पूर्ण Election Security नहीं माना जाएगा।
+[Heading1] 12. ELECTION RESULT MODULE
+[ListBullet] Automatic Vote Counting और Candidate-wise Vote Count।
+[ListBullet] Position-wise तथा Election-wise Results।
+[ListBullet] Winner Declaration और Predefined Tie-Breaking Rules।
+[ListBullet] Result Verification, Approval और Publication।
+[ListBullet] Result PDF Download और Election History।
+[Heading1] 13. NOTIFICATION MODULE
+<<TABLE>>
+Event | Notification
+Registration / Membership Decision | WhatsApp / Email
+Payment Success / Failure | WhatsApp / Email
+Election Announcement | WhatsApp / WhatsApp
+Nomination Submitted / Decision | WhatsApp / Email
+Voting Started | WhatsApp / WhatsApp / Website
+Voting Confirmation | Website / Email where appropriate
+Result Published | WhatsApp / WhatsApp / Website
+<<END TABLE>>
+Admin Notification Templates और Enabled Channels Manage कर सकेगा। WhatsApp Messaging के लिए Official Business API और User Consent आवश्यक होंगे।
+[Heading1] 14. ADMIN DASHBOARD
+Super Admin Dashboard पर Total Members, Active Members, Pending Registrations, Membership Revenue, Total / Active Elections, Total Candidates, Pending Nominations, Eligible Voters और Total Votes Cast जैसे Statistics दिखाई देंगे।
+[ListBullet] Member Management और Verification Queue
+[ListBullet] Election, Position और Schedule Management
+[ListBullet] Nomination Review तथा Candidate Approval
+[ListBullet] Voter List Management और Election Monitoring
+[ListBullet] Payment, Notification और Support Management
+[ListBullet] Reports, Website Settings और Audit Logs
+महत्वपूर्ण Election Actions के लिए Maker-Checker / Two-Person Approval का विकल्प उपलब्ध होगा।
+[Heading1] 15. PUBLIC WEBSITE MODULE
+Public Website में Home, About Us, Leadership, Membership Information, Member Registration, Member Login, Membership Verification, Elections, Candidate List, Election Schedule, Election Results, Notices, Gallery, Contact Us, Privacy Policy और Terms & Conditions Pages होंगे। Website Mobile, Tablet और Desktop Responsive होगी।
+[Heading1] 16. REPORTS & ANALYTICS
+[ListBullet] Total, Active और Pending Member Reports
+[ListBullet] National Level Membership Reports
+[ListBullet] Membership Payment और Renewal Reports
+[ListBullet] Election-wise Nomination तथा Candidate Reports
+[ListBullet] Eligible Voter और Voting Turnout Reports
+[ListBullet] Election Result और Audit Reports
+Reports PDF, Excel और CSV Formats में Export की जा सकेंगी।
+[Heading1] 17. SUPPORT & HELPDESK
+Member Support Ticket Create कर सकेगा, Issue Category चुन सकेगा, Supporting Document Upload कर सकेगा और Ticket Status / Reply History देख सकेगा। Categories में Registration, Membership, Payment, Nomination, Voting और Other शामिल होंगे।
+[Heading1] 18. DATABASE REQUIREMENTS
+<<TABLE>>
+Category | Proposed Tables
+User & Membership | users, members, member_documents, member_addresses, member_memberships, membership_plans, membership_payments, membership_cards, locations
+Administration | roles, permissions, role_permissions, admin_assignments, admin_activity_logs, login_logs
+Election | elections, election_levels, election_positions, election_rules, nominations, nomination_documents, nomination_payments, candidates
+Voter & Ballot | voter_eligibility, voter_list_versions, voting_sessions, ballot_records, ballot_options
+Results & Audit | election_results, election_result_logs, election_audit_logs
+Other | notifications, notification_templates, payment_transactions, support_tickets, support_replies, website_settings, file_uploads
+<<END TABLE>>
+सभी Tables में उचित Primary Keys, Foreign Keys, Indexes, Unique Constraints और Transaction Management लागू होंगे। Ballot Records को Member Profile से सीधे जोड़ने वाला Relationship नहीं बनाया जाएगा।
+[Heading1] 19. NON-FUNCTIONAL REQUIREMENTS
+<<TABLE>>
+Requirement | Target / Specification
+Performance | सामान्य Page Load का लक्ष्य 3 Seconds के भीतर
+Scalability | Large Member Database के लिए विस्तार योग्य Architecture
+Availability | 99.5% Target, Hosting SLA के अधीन
+Security | Role-Based Access, Encryption और Secure Sessions
+Backup | Automated Daily Backup
+Recovery | Documented और Tested Disaster Recovery
+Compatibility | Chrome, Edge और Firefox
+Responsive Design | Mobile, Tablet और Desktop
+Localization | Hindi और English
+Auditability | Critical Actions का Audit Trail
+<<END TABLE>>
+[Heading1] 20. SECURITY REQUIREMENTS
+[ListBullet] Secure Login, OTP Verification और Password Hashing
+[ListBullet] Admin Accounts के लिए Multi-Factor Authentication
+[ListBullet] Role-Based Authorization और Permission-Based Data Access
+[ListBullet] SQL Injection, XSS और CSRF Protection
+[ListBullet] Secure File Upload Validation और Access Control
+[ListBullet] API Authentication, Rate Limiting और HTTPS
+[ListBullet] Database Backup, Monitoring और Recovery Testing
+[ListBullet] Election-Specific Security Review और Independent Audit
+[Heading1] 21. TECHNOLOGY STACK
+<<TABLE>>
+Component | Technology
+Frontend | HTML5, CSS3, JavaScript
+UI Framework | Bootstrap 5
+Backend | Laravel 12
+Database | MySQL
+API | REST API
+Authentication | Laravel Sanctum / Secure OTP Flow
+Payment | Razorpay or approved provider
+PDF / Excel | DomPDF / Laravel Excel
+QR Code | QR Code Library
+Notifications | WhatsApp / Email / Official WhatsApp API
+Infrastructure | Linux VPS, Nginx, Git
+<<END TABLE>>
+[Heading1] 22. DEVELOPMENT TIMELINE
+<<TABLE>>
+Phase | Development Module | Estimated Days
+1 | UI/UX & Database Design | 4
+2 | Authentication & Registration | 5
+3 | Membership Management | 5
+4 | Central Admin & Location Master Management | 5
+5 | Election Management | 5
+6 | Nomination Management | 4
+7 | Voter Management | 3
+8 | Online Voting | 6
+9 | Results & Reports | 3
+10 | Payment & Notifications | 3
+11 | Testing & Deployment | 5
+Total | Estimated Development Schedule | 48 Working Days
+<<END TABLE>>
+यह प्रारंभिक अनुमान है। Final Requirements, Provider Integrations, Security Audit और User Acceptance Testing के अनुसार समय में बदलाव हो सकता है।
+[Heading1] 23. TESTING & QUALITY ASSURANCE
+[ListBullet] Registration और OTP Testing
+[ListBullet] Membership Approval तथा ID Card Testing
+[ListBullet] Role / Permission और Area Restriction Testing
+[ListBullet] Payment तथा Transaction Reconciliation Testing
+[ListBullet] Nomination और Document Upload Testing
+[ListBullet] Voter Eligibility तथा Voter List Freeze Testing
+[ListBullet] Duplicate Voting और Anonymous Ballot Testing
+[ListBullet] Vote Counting तथा Result Verification Testing
+[ListBullet] Security, Performance, Responsive और Recovery Testing
+[Heading1] 24. FUTURE ANDROID APPLICATION
+Future Phase में इसी Backend REST API का उपयोग करके Android Application विकसित की जाएगी। इसमें Member Login, Profile Management, Digital Membership Card, Renewal, Election Notifications, Candidate Information, Online Voting, Election Results, Payment History और Push Notifications शामिल किए जा सकेंगे। Android App और Website एक ही Central Database का उपयोग करेंगे।
+[Heading1] 25. PROJECT ACCEPTANCE CRITERIA
+[ListNumber] Member Registration और OTP Verification सफलतापूर्वक काम करें।
+[ListNumber] Unique Membership ID और Digital ID Card Generate हों।
+[ListNumber] Admin Membership Approve / Reject कर सके।
+[ListNumber] Super Admin, Election Officer और Verification Officer की Permissions सही लागू हों।
+[ListNumber] Admin Election और Election Positions Create कर सके।
+[ListNumber] Candidate केवल निर्धारित छह Fields वाला Nomination Form Submit कर सके।
+[ListNumber] Nomination Verification और Candidate Approval काम करे।
+[ListNumber] Eligible Voter List सही Generate और Freeze हो।
+[ListNumber] Duplicate Voting रोकी जाए और Secret Ballot Separation सत्यापित हो।
+[ListNumber] Vote Counting और Election Result निर्धारित Rules के अनुसार सही हों।
+[ListNumber] Reports PDF / Excel में Export हों।
+[ListNumber] Critical Activities Audit Logs में उपलब्ध हों।
+[Heading1] 26. FINAL PROJECT DELIVERABLES
+[ListBullet] Complete Responsive Web Application
+[ListBullet] Public Website और Super Admin Panel
+[ListBullet] Centralized Admin Panel with Role-Based Access
+[ListBullet] Member Dashboard और Membership Registration System
+[ListBullet] Digital Membership ID और QR Verification
+[ListBullet] Election, Nomination और Candidate Management
+[ListBullet] Voter Management और Online Voting System
+[ListBullet] Election Result और Reporting System
+[ListBullet] Payment तथा Notification Integrations
+[ListBullet] Database Setup और REST API
+[ListBullet] Source Code और Technical Documentation
+[ListBullet] Deployment तथा Testing Report
+[Heading1] 27. APPROVAL & SIGN-OFF
+इस SRS को Development Baseline के रूप में स्वीकार करने से पहले संस्था के वास्तविक नाम, Membership Rules, Election Bye-laws, Voter Eligibility, Secret Ballot Requirements, Payment Policies और Dispute Resolution Process की पुष्टि की जानी चाहिए।
+<<TABLE>>
+Approval Role | Name / Signature | Date
+Organization Representative |  | 
+Project Owner |  | 
+Development Lead |  | 
+<<END TABLE>>
+— END OF DOCUMENT —
+Communication Channels: सिस्टम से सभी Communication और Notifications केवल WhatsApp और Email के माध्यम से भेजे जाएंगे। SMS, Voice Call और अन्य Communication Channels इस Scope में शामिल नहीं होंगे।
+Project-Wide Administration Scope: पूरे Software का संचालन केवल National Level पर होगा। State, District और Block Level की कोई Administration, Membership Management, Election Management, Reporting या अलग-अलग Level की संरचना इस Project में शामिल नहीं होगी। सभी Members, Elections, Candidates, Voting, Approvals और Reports केंद्रीय National Level पर संचालित होंगे।

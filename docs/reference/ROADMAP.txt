@@ -1,0 +1,3489 @@
+# EDUCATION ASSOCIATION
+# MEMBERSHIP & ELECTION MANAGEMENT SYSTEM
+# PHASE-WISE CLAUDE DEVELOPMENT ROADMAP
+# Based on SRS v1.0 (Education_Association_Membership_Election_SRS.docx)
+
+============================================================
+PROJECT GOAL
+============================================================
+
+Build a production-ready, National-level Membership & Election
+Management System for an Education Association / Teachers
+Association / Educational Federation with:
+
+- Public Website
+- Member Registration (15-field form)
+- Mobile OTP Verification
+- Document Upload
+- Membership Plans & Fees
+- Membership Verification & Approval
+- Unique Membership ID
+- Digital Membership ID Card
+- QR Code Membership Verification
+- Membership Renewal & Expiry
+- Member Dashboard
+- Payment Gateway (Razorpay or approved provider)
+- Receipts, Refund Records, Reconciliation
+- Role-Based Access Control (5 roles)
+- Centralized Administration (National level only)
+- Location Master
+- Election Creation, Positions & Schedule
+- Candidate Nomination (exactly 6 fields)
+- Nomination Scrutiny & Final Candidate List
+- Voter Eligibility, Voter List & Freeze
+- Secure Online Voting
+- Anonymous (Secret) Ballot Storage
+- Vote Counting & Election Results
+- Maker-Checker (Two-Person) Approval
+- WhatsApp & Email Notifications
+- Support & Helpdesk
+- Reports & Analytics (PDF / Excel / CSV)
+- Tamper-Evident Audit Trail
+- REST API (ready for future Android app)
+- Hindi & English
+
+STACK (as defined in SRS §21 — do not substitute without approval):
+
+Backend:
+Laravel 12 (PHP 8.2+)
+
+Frontend:
+HTML5, CSS3, JavaScript
+
+UI Framework:
+Bootstrap 5
+
+Database:
+MySQL (8.0 recommended, utf8mb4)
+
+API:
+REST API /api/v1/
+
+Authentication:
+Laravel Sanctum + Secure OTP Flow
+
+Payment:
+Razorpay or organization-approved provider
+
+PDF / Excel:
+DomPDF / Laravel Excel   (see Hindi PDF risk C-08)
+
+QR Code:
+QR Code Library
+
+Notifications:
+Official WhatsApp Business API + Email
+
+Infrastructure:
+Linux VPS, Nginx, Git
+
+NOT SPECIFIED IN SRS (technical decisions — record in ARCHITECTURE.md):
+
+- Queue driver: Laravel Queue (database driver by default; Redis if approved)
+- Cache: database/file by default; Redis if approved
+- Queue process manager: Supervisor
+- Scheduler: Laravel Scheduler via cron
+- CDN/WAF: none required by SRS (optional, needs approval)
+
+NOTE:
+The reference MLM roadmap used Tailwind CSS, Redis and Cloudflare.
+This SRS specifies Bootstrap 5 and does not mandate Redis or a CDN.
+Follow the SRS.
+
+
+============================================================
+IMPORTANT DEVELOPMENT RULE
+============================================================
+
+DO NOT BUILD THE ENTIRE PROJECT AT ONCE.
+
+Develop the project phase-by-phase.
+
+For every phase:
+
+1. Inspect existing code.
+2. Plan implementation.
+3. Implement backend.
+4. Implement database.
+5. Implement API.
+6. Implement frontend (Hindi + English).
+7. Add validation.
+8. Add authorization.
+9. Add audit logging.
+10. Add tests.
+11. Run tests.
+12. Fix errors.
+13. Update documentation.
+14. Update development status.
+15. Only then move to the next phase.
+
+Never silently change SRS business rules.
+
+If something is not defined in the SRS:
+- Do not invent a business rule.
+- Make it configurable where possible.
+- Mark it as a business decision/TODO.
+- Record it in /docs/SRS_CLARIFICATIONS.md.
+
+The SRS is written in mixed Hindi/English. Where wording is
+ambiguous, record the interpretation and get it confirmed.
+
+SRS §27 (Approval & Sign-off) requires confirmation of the
+following BEFORE the SRS becomes the development baseline:
+
+- Organization's real name
+- Membership Rules
+- Election Bye-laws
+- Voter Eligibility
+- Secret Ballot Requirements
+- Payment Policies
+- Dispute Resolution Process
+
+Track each one as an open business decision until confirmed.
+
+THIS IS AN ELECTION SYSTEM.
+Correctness and secrecy are more important than speed:
+
+- One eligible voter = one vote per contest.
+- A ballot must never be linkable to a member.
+- Final voter lists and results change only through an
+  authorized, audited process.
+- Login or OTP alone is NOT complete election security (SRS §11.2).
+
+
+============================================================
+SRS TIMELINE MAPPING (SRS §22)
+============================================================
+
+SRS | SRS Module                         | SRS Days | Roadmap Phases
+----+------------------------------------+----------+----------------
+1   | UI/UX & Database Design            | 4        | 0, 1, 2
+2   | Authentication & Registration      | 5        | 3, 6
+3   | Membership Management              | 5        | 8, 9, 10, 11
+4   | Central Admin & Location Master    | 5        | 4, 5, 12
+5   | Election Management                | 5        | 13
+6   | Nomination Management              | 4        | 14, 15
+7   | Voter Management                   | 3        | 16
+8   | Online Voting                      | 6        | 17, 18
+9   | Results & Reports                  | 3        | 19, 23, 24
+10  | Payment & Notifications            | 3        | 7, 20
+11  | Testing & Deployment               | 5        | 30–33, 35, 37–39
+    | TOTAL                              | 48       |
+
+Not separately estimated in the SRS:
+Phase 21 (Public Website), 22 (Helpdesk), 25 (API consolidation),
+26 (Tamper-evident audit), 27 (Security hardening), 28 (Queue &
+Scheduler), 29 (Frontend completion), 34 (Mock Election / UAT),
+36 (Independent audit readiness).
+
+SRS §22 states the 48-day estimate may change after final
+requirements, provider integrations, security audit and UAT.
+
+
+============================================================
+PHASE 0 — PROJECT AUDIT & SRS CLARIFICATION
+============================================================
+
+OBJECTIVE:
+Understand the existing project (if any) and convert the SRS
+into confirmed, unambiguous requirements before coding.
+
+TASKS:
+
+- Inspect complete project directory.
+  (If empty, record "greenfield project".)
+- Check Laravel version (must be 12.x).
+- Check PHP version (8.2+).
+- Check composer.json.
+- Check package.json.
+- Check .env.example.
+- Check database configuration (charset utf8mb4).
+- Inspect migrations.
+- Inspect models.
+- Inspect controllers.
+- Inspect services.
+- Inspect middleware.
+- Inspect policies.
+- Inspect routes/web.php.
+- Inspect routes/api.php.
+- Inspect authentication.
+- Inspect frontend (Bootstrap 5 / Vite).
+- Inspect localization files (lang/en, lang/hi).
+- Inspect admin panel.
+- Inspect existing tests.
+- Read the full SRS and build a requirement traceability matrix:
+  SRS section → requirement → roadmap phase → test.
+- List every SRS ambiguity / contradiction.
+- List every business rule that is referenced but not defined.
+
+CREATE:
+
+/docs/PROJECT_AUDIT.md
+/docs/SRS_CLARIFICATIONS.md
+/docs/REQUIREMENTS_TRACEABILITY.md
+
+DOCUMENT (PROJECT_AUDIT.md):
+
+- Current architecture
+- Existing modules
+- Existing database
+- Existing APIs
+- Existing UI
+- Existing authentication
+- Missing modules
+- Conflicting modules
+- Technical risks
+- Recommended architecture
+- Development sequence
+
+KNOWN SRS ISSUES — RECORD IN SRS_CLARIFICATIONS.md
+(Each with: SRS reference, problem, proposed interpretation,
+Status = AWAITING CONFIRMATION. Do not resolve silently.)
+
+C-01 OTP CHANNEL
+     §4.1 requires "Mobile Number — OTP Verification", but the
+     closing note says ALL communication is only via WhatsApp and
+     Email; SMS and Voice Call are excluded.
+     Proposed: mobile OTP via WhatsApp authentication template;
+     Email OTP as fallback. Confirm.
+
+C-02 NATIONAL-ONLY vs LOCATION / AREA REFERENCES
+     §2.1 "Location Master", §8.3 "Geographical Scope",
+     §11.1 ballot "according to area and post", §18 `locations`
+     table, §22 "Location Master Management", §23 "Area
+     Restriction Testing" — versus the closing note: the whole
+     software operates only at National level; no State, District
+     or Block administration, membership, elections or reports.
+     Proposed:
+     - Location Master = address reference data only.
+     - No admin hierarchy, no location-based permissions,
+       no location-scoped elections or reports.
+     - Election Geographical Scope fixed to "National".
+     - "Area Restriction Testing" = assignment restriction
+       (Election Officer → assigned elections only;
+        Verification Officer → assigned tasks only).
+
+C-03 ELECTION TYPE / LEVELS INCOMPLETE
+     §8.1 Election Type "National /" and §8.2 "National Level • • •"
+     are truncated. Proposed: National only; keep `election_levels`
+     as a configurable master seeded with "National".
+
+C-04 NOTIFICATION CHANNEL DUPLICATES
+     §2.1 and §13 contain "WhatsApp / WhatsApp".
+     Proposed channels: WhatsApp, Email, Website (in-app). No SMS.
+     Confirm the exact channel per event.
+
+C-05 MEMBER SEARCH vs FILTERING
+     §5: general search is available; filtering "based on these
+     details" will not be available. Which details is unclear.
+     Proposed: one general search box (name, membership ID,
+     mobile, email); no advanced profile-detail filters.
+     Confirm whether a status filter (e.g., Pending Verification)
+     is allowed in the verification queue.
+
+C-06 WHO VERIFIES NOMINATIONS
+     §3: Verification Officer verifies member AND nomination
+     documents. §9.2: "Election Admin" verifies nominations.
+     Proposed: permission-based; both Verification Officer
+     (assigned) and Election Officer (assigned election) can be
+     granted nomination review. Confirm who approves.
+
+C-07 CANDIDATE ROLE
+     §3 lists "Candidate" as a role, but candidates are members.
+     Proposed: Candidate is a capability derived from a member
+     having a nomination — not a separate account.
+
+C-08 HINDI PDF RENDERING
+     §21 specifies DomPDF. DomPDF does not perform complex-script
+     shaping, so Devanagari (Hindi) text in ID cards, receipts and
+     result PDFs may render incorrectly.
+     Proposed: prototype in Phase 1. If Hindi PDFs are required
+     and DomPDF fails, request approval for mPDF or a headless
+     Chromium renderer.
+
+C-09 TIMELINE GAPS
+     §22 timeline does not separately estimate Public Website,
+     Helpdesk, independent audit or UAT. Record for planning.
+
+C-10 SEATS / SELECTIONS / NOTA / ABSTAIN
+     §8.3 allows Seats per position. Not defined:
+     - number of selections a voter makes in a multi-seat contest
+     - whether a voter may skip (abstain from) a contest
+     - NOTA (not in SRS — do not add)
+
+C-11 BALLOT SUBMISSION UNIT
+     §11.1 does not say whether all posts are voted in one
+     submission or each post separately.
+     Proposed: record one vote per contest (position); UI may show
+     all contests on one ballot page with one confirmation screen.
+
+C-12 MEMBERSHIP VALIDITY / RENEWAL / EXPIRY
+     "Expired" status and "Annual / Renewal Fee" exist, but
+     validity period, renewal window, grace period and the effect
+     of expiry are not defined.
+
+C-13 DRAFT STATUS IMPLIES AN ACCOUNT
+     §4.3 has a "Draft" status, so an applicant must be able to
+     save and resume. Proposed: account creation (mobile + OTP +
+     password) first, then the registration application as Draft.
+
+C-14 VOTE CONFIRMATION REFERENCE
+     §11.1 requires a confirmation reference after voting.
+     Proposed: reference proves the voter voted, NOT what they
+     chose; stored only on the voter side, never in the ballot
+     store. Confirm.
+
+C-15 CONSENT NOT IN REGISTRATION FORM
+     §13 requires user consent for WhatsApp. Privacy Policy and
+     Terms & Conditions pages exist (§15). The 15-field form has no
+     consent fields. Proposed: consent checkboxes (not profile
+     fields). Confirm.
+
+C-16 MEMBERSHIP REJECTION REASON
+     Mandatory rejection reason is stated only for nominations
+     (§9.3). Proposed: make the reason required for membership
+     rejection too (configurable). Confirm.
+
+TECHNICAL RISKS (document in PROJECT_AUDIT.md):
+
+- Secret-ballot leakage through auto-increment IDs, time-ordered
+  UUIDs, timestamps, application logs, MySQL general/binary logs,
+  queue payloads, error trackers and backups.
+  NOTE: Laravel 12 `HasUuids` generates time-ordered UUIDv7, and
+  `HasVersion4Uuids` generates ordered (timestamp-prefixed) UUIDs.
+  Neither may be used for ballot IDs.
+- WhatsApp Business API onboarding (business verification,
+  template approval) may delay OTP and notifications.
+- Hindi PDF rendering (C-08).
+- Server clock accuracy for nomination/voting windows (NTP).
+- Traffic spike at voting window open.
+- Rich-text manifesto XSS.
+- CSV/Excel formula injection in exports.
+- PII exposure: identity proofs, mobile numbers, voter lists.
+- Identity proof may be an Aadhaar card. Aadhaar Authentication
+  API is out of scope (§2.2); documents are uploads only.
+  Storage/masking expectations must be confirmed by the
+  organization.
+
+COMPLETION CRITERIA:
+
+[ ] Project completely audited (or greenfield confirmed)
+[ ] Requirements traceability matrix created
+[ ] SRS contradictions documented (C-01 … C-16)
+[ ] Undefined business rules documented
+[ ] Risks documented
+[ ] Architecture approved
+[ ] SRS §27 sign-off items listed with owners
+[ ] No major unknowns (or all unknowns recorded as BLOCKED decisions)
+
+
+============================================================
+PHASE 1 — PROJECT FOUNDATION
+============================================================
+
+OBJECTIVE:
+Prepare a clean, scalable, bilingual Laravel 12 foundation.
+
+TASKS:
+
+- Configure Laravel 12.
+- Configure MySQL (utf8mb4 / utf8mb4_unicode_ci — required for Hindi).
+- Configure Laravel Queue + failed jobs.
+- Configure storage:
+    public disk  → logo, gallery, public website assets only
+    private disk → identity proofs, member documents, nomination
+                   documents, support attachments, receipts,
+                   generated ID cards
+- Configure mail (log driver locally).
+- Configure notification channel abstraction:
+    EmailChannel
+    WhatsAppChannel (provider-agnostic driver interface)
+    WebsiteChannel (database / in-app)
+- Configure API authentication (Sanctum: session for web,
+  tokens for API / future Android).
+- Configure logging (channels: app, payment, security, election).
+  Never log OTPs, passwords, tokens or ballot selections.
+- Configure error handling (JSON for API, friendly pages for web,
+  no stack traces in production).
+- Configure environment files (.env.example with every key,
+  no secrets).
+- Configure Bootstrap 5 via Vite; base layouts:
+    public, member, admin, pdf
+- Configure localization:
+    lang/en, lang/hi
+    locale switcher, per-user preference
+    all UI strings via translation keys
+    Devanagari-capable web fonts
+- Configure timezone: store UTC, display in organization timezone
+  (default Asia/Kolkata — confirm).
+- Run Hindi PDF spike (C-08).
+- Configure code style (Laravel Pint) and CI test run.
+
+CREATE STRUCTURE:
+
+app/
+    Http/
+        Controllers/
+            Public/
+            Member/
+            Admin/
+            Api/V1/
+        Requests/
+        Resources/
+        Middleware/
+
+    Models/
+
+    Enums/
+        MembershipStatus
+        NominationStatus
+        ElectionStatus
+        PaymentStatus
+        TicketStatus
+
+    Services/
+
+    Actions/
+
+    Jobs/
+
+    Events/
+
+    Listeners/
+
+    Notifications/
+
+    Policies/
+
+    Exceptions/
+
+    Support/
+
+lang/
+    en/
+    hi/
+
+resources/views/
+    public/
+    member/
+    admin/
+    pdf/
+    components/
+
+DOCUMENT:
+
+/docs/ARCHITECTURE.md
+/docs/LOCALIZATION.md
+
+COMPLETION:
+
+[ ] Application starts successfully
+[ ] Database connects (utf8mb4)
+[ ] Queue works
+[ ] Bootstrap 5 builds
+[ ] Hindi / English switching works
+[ ] Private storage is not web-accessible
+[ ] Authentication foundation works
+[ ] Error handling works
+[ ] Hindi PDF spike result recorded
+
+
+============================================================
+PHASE 2 — DATABASE ARCHITECTURE
+============================================================
+
+OBJECTIVE:
+Create the complete database foundation, including the
+technical separation of voter identity and ballots.
+
+SRS TABLES (§18 — create all):
+
+User & Membership:
+users
+members
+member_documents
+member_addresses
+member_memberships
+membership_plans
+membership_payments
+membership_cards
+locations
+
+Administration:
+roles
+permissions
+role_permissions
+admin_assignments
+admin_activity_logs
+login_logs
+
+Election:
+elections
+election_levels
+election_positions
+election_rules
+nominations
+nomination_documents
+nomination_payments
+candidates
+
+Voter & Ballot:
+voter_eligibility
+voter_list_versions
+voting_sessions
+ballot_records
+ballot_options
+
+Results & Audit:
+election_results
+election_result_logs
+election_audit_logs
+
+Other:
+notifications
+notification_templates
+payment_transactions
+support_tickets
+support_replies
+website_settings
+file_uploads
+
+SUPPORTING TABLES (not in SRS — technical additions;
+document the reason for each in DATABASE.md):
+
+otp_verifications          hashed OTP, purpose, channel, expiry, attempts
+password_reset_tokens      Laravel default
+sessions                   Laravel default
+jobs / failed_jobs         Laravel default
+cache                      Laravel default
+personal_access_tokens     Sanctum
+master_options             gender, education qualification,
+                           profession, designation (bilingual)
+membership_status_history
+nomination_status_history
+election_status_history
+voter_participations       who has voted in which contest
+                           (no ballot reference) — may instead be
+                           columns on voter_eligibility; decide in
+                           Phase 17
+approval_requests          maker-checker
+payment_webhooks           raw gateway events, idempotency
+payment_refunds            refund records (§7)
+payment_receipts           receipt numbers
+id_sequences               concurrency-safe Membership ID,
+                           Registration Reference, Nomination ID,
+                           Receipt Number
+notification_logs          per-channel delivery status
+communication_consents     WhatsApp opt-in / opt-out
+website_pages
+notices
+gallery_albums
+gallery_images
+leadership_profiles
+support_ticket_categories  seeded: Registration, Membership,
+                           Payment, Nomination, Voting, Other
+ballot_box_seals           sealed digest per contest at close
+
+RULES:
+
+- Use proper primary keys and foreign keys.
+- Use unique constraints.
+- Use indexes.
+- Use timestamps (except ballot_records — see below).
+- Use soft deletes where appropriate.
+  NEVER soft/hard delete: ballots, audit logs, payments,
+  voter list versions, election results.
+- Use DECIMAL(12,2) for money. Never FLOAT.
+- utf8mb4 everywhere.
+- Store bilingual labels as name_en / name_hi (or JSON) — decide
+  once and apply consistently.
+
+UNIQUE CONSTRAINTS (minimum):
+
+users.email
+users.mobile
+members.membership_id
+members.registration_reference
+nominations.nomination_id
+nominations (election_id, position_id, member_id)
+candidates (election_id, position_id, member_id)
+voter_eligibility (voter_list_version_id, member_id)
+voter_participations (election_id, position_id, member_id)
+payment_transactions.gateway_order_id
+payment_transactions.gateway_payment_id
+payment_webhooks.gateway_event_id
+payment_receipts.receipt_number
+elections.code
+
+BALLOT TABLE RULES (SRS §11.2, §18 — MANDATORY):
+
+ballot_records MUST NOT contain:
+- user_id, member_id
+- voting_session_id, voter_eligibility_id
+- IP address, user agent, device ID
+- vote confirmation reference
+- any other value that links the ballot to a member
+
+ballot_records MUST:
+- Have NO foreign key or Eloquent relationship to users,
+  members, voting_sessions, voter_eligibility or participations.
+- Use a random UUID v4 primary key generated with Str::uuid()
+  (NOT auto-increment, NOT HasUuids/UUIDv7, NOT ordered UUIDs).
+- Have NO created_at / updated_at (prevents time correlation).
+- Contain only: id, election_id, position_id,
+  ballot_option_id, integrity_hash.
+- Be immutable (application has no update/delete path; the DB
+  user should have INSERT/SELECT only on this table).
+
+ballot_options:
+election_id, position_id, candidate_id, display_order.
+
+CREATE:
+
+/docs/DATABASE.md
+
+DOCUMENT:
+
+- Tables
+- Columns
+- Relationships
+- Indexes
+- Foreign keys
+- Financial fields
+- Ballot separation design
+- Data lifecycle and retention (retention periods = business decision)
+
+COMPLETION:
+
+[ ] All migrations created
+[ ] Migrations run successfully on a fresh database
+[ ] Rollback works
+[ ] Relationships tested
+[ ] Indexes and unique constraints created
+[ ] Ballot tables verified to have no link to member identity
+[ ] Seeders: roles, permissions, election_levels (National),
+    support categories, master dropdown placeholders (marked TODO),
+    first Super Admin from environment (no hardcoded password)
+[ ] Database documentation completed
+
+
+============================================================
+PHASE 3 — AUTHENTICATION & OTP
+============================================================
+
+OBJECTIVE:
+Create secure authentication for members and administrators.
+
+FEATURES:
+
+- Account creation (see C-13)
+- Mobile OTP verification (channel per C-01)
+- Login (identifier: mobile / email — confirm)
+- Logout
+- Forgot Password
+- Reset Password
+- Session Management
+- Remember Me
+- Separate admin login (/admin/login)
+- Admin Multi-Factor Authentication (mandatory — SRS §20)
+- Reusable Step-up OTP service (used by voting, Phase 18)
+- login_logs (success, failure, lockout, IP, user agent)
+
+ACCOUNT FLOW:
+
+Registration Page
+      ↓
+Name, Mobile, Email, Password
+      ↓
+Mobile OTP (WhatsApp / Email — C-01)
+      ↓
+Account Created
+      ↓
+Registration Application (Draft) — Phase 6
+
+OTP RULES (technical defaults — configurable, document in SECURITY.md):
+
+- 6 digits, stored hashed, single use
+- Short expiry (e.g., 5 minutes)
+- Maximum verification attempts (e.g., 5)
+- Resend cooldown (e.g., 60 seconds)
+- Daily cap per mobile and per IP
+- Bound to purpose: registration, login, password_reset,
+  voting_step_up, admin_mfa
+- Never logged; never returned in API responses
+- No master OTP or OTP bypass in production
+- Fake OTP channel allowed only in local/testing environments
+
+SECURITY:
+
+- Duplicate email protection
+- Duplicate mobile protection
+- Password hashing (bcrypt / argon2) and password policy
+- Login, OTP and reset rate limiting
+- Lockout / backoff after repeated failures
+- Session regeneration on login
+- Session invalidation on password change
+- Generic error messages (no account enumeration)
+- Admin MFA method (TOTP authenticator / Email / WhatsApp OTP)
+  = security decision; SMS excluded
+
+TEST:
+
+[ ] Account creation
+[ ] OTP send / verify (fake channel)
+[ ] OTP expiry
+[ ] OTP max attempts
+[ ] OTP resend cooldown
+[ ] Login
+[ ] Logout
+[ ] Remember me
+[ ] Password reset
+[ ] Duplicate account
+[ ] Rate limiting
+[ ] Admin MFA enforced
+[ ] login_logs created
+
+
+============================================================
+PHASE 4 — RBAC, CENTRAL ADMINISTRATION & AUDIT FOUNDATION
+============================================================
+
+OBJECTIVE:
+Implement the five SRS roles, centralized administration and
+the audit-log foundation used by every later phase.
+
+ROLES (SRS §3 — exactly these):
+
+Super Admin
+    Complete software, users, settings, membership and
+    election control
+
+Election Officer
+    Configuration and operational management of ASSIGNED
+    elections only
+
+Verification Officer
+    Member and nomination document verification —
+    ASSIGNED tasks only
+
+Member
+    Own profile, membership, eligible elections and voting
+
+Candidate
+    Nomination submission and candidate information
+    (derived from Member — C-07)
+
+There is NO National / State / District / Block admin level.
+Super Admin manages the software centrally.
+
+IMPLEMENT:
+
+- roles, permissions, role_permissions (SRS table names).
+  (Custom implementation or spatie/laravel-permission mapped to
+  these tables — decide in Phase 0.)
+- admin_assignments:
+    Election Officer ↔ Election
+    Verification Officer ↔ verification tasks
+  Assignment method (manual vs automatic distribution) =
+  business decision. Build manual assignment first.
+- Policies enforce assignment on web AND API.
+- Admin user management (Super Admin only):
+  create, deactivate, assign role, reset MFA.
+- Protect the last active Super Admin from removal/deactivation.
+- AuditLogger service → admin_activity_logs (append-only).
+  Hash chain completed in Phase 26.
+- Settings module skeleton (Super Admin only).
+
+PERMISSIONS (proposed — editable by Super Admin):
+
+members.view, members.search, members.verify, members.approve,
+members.reject, members.suspend, members.reactivate, members.edit,
+members.import, members.export,
+cards.generate, cards.revoke,
+plans.manage,
+payments.view, payments.reconcile, payments.refund_record,
+locations.manage, masters.manage,
+elections.view, elections.create, elections.update,
+elections.publish, elections.assign_officers,
+positions.manage, election_rules.manage,
+nominations.view, nominations.review, nominations.approve,
+nominations.reject,
+candidates.publish,
+voters.generate, voters.approve, voters.publish, voters.freeze,
+voters.amend, voters.export,
+voting.monitor,
+results.count, results.verify, results.approve, results.publish,
+results.resolve_tie,
+approvals.check,
+notifications.templates, notifications.channels, notifications.send,
+website.manage,
+support.view, support.reply,
+reports.view, reports.export,
+audit.view,
+settings.manage, admins.manage, roles.manage
+
+DOCUMENT:
+
+/docs/RBAC.md (role × permission matrix)
+
+TEST:
+
+[ ] Each role sees only permitted menus and routes
+[ ] Election Officer blocked from unassigned election (web + API)
+[ ] Verification Officer blocked from unassigned tasks
+[ ] Member cannot access admin routes
+[ ] Privilege escalation through role editing blocked
+[ ] Last Super Admin protected
+[ ] Audit log created for role / permission / assignment changes
+
+
+============================================================
+PHASE 5 — MASTER DATA, LOCATION MASTER & MEMBERSHIP PLANS
+============================================================
+
+OBJECTIVE:
+Create the reference data required by registration and payment.
+
+LOCATION MASTER (C-02):
+
+- Address reference only (e.g., State, District, PIN code).
+- NOT used for permissions, election scope or report hierarchy.
+- Admin CRUD + bulk import.
+- Data source = business decision.
+
+DROPDOWN MASTERS (SRS §4.1):
+
+- Gender
+- Education Qualification
+- Profession
+- Designation (Dropdown / Text)
+
+Rules:
+- Bilingual labels (English / Hindi).
+- Values = business decision. Seed placeholders marked TODO.
+- Inactive values hidden from forms but preserved on old records.
+
+MEMBERSHIP PLANS (SRS §7):
+
+- Plan name (English / Hindi)
+- Registration Fee
+- Annual / Renewal Fee
+- Validity duration (business decision — C-12)
+- Description
+- Active / Inactive
+
+Rules:
+- Fee may be zero ("if fee applies").
+- No amount is hardcoded.
+- Price is snapshotted on each membership and payment so later
+  plan changes do not alter past records.
+- Plan changes are audited.
+
+DO NOT INVENT:
+Plan names, number of plans, fee amounts, validity, GST on fees.
+
+TEST:
+
+[ ] Master CRUD
+[ ] Bilingual labels
+[ ] Inactive master handling
+[ ] Location import
+[ ] Plan CRUD
+[ ] Zero-fee plan
+[ ] Fee snapshot
+[ ] Audit log
+
+
+============================================================
+PHASE 6 — MEMBER REGISTRATION
+============================================================
+
+SRS REF: §4
+
+OBJECTIVE:
+Build the online membership application.
+
+REGISTRATION FORM (SRS §4.1 — exactly these 15 fields):
+
+No. | Field                     | Input Type
+----+---------------------------+--------------------
+1   | Full Name                 | Text
+2   | Father's / Husband Name   | Text
+3   | Date of Birth             | Date
+4   | Gender                    | Dropdown
+5   | Mobile Number             | OTP Verification
+6   | Email                     | Email
+7   | Address                   | Text Area
+8   | PIN Code                  | Number
+9   | Education Qualification   | Dropdown
+10  | Profession                | Dropdown
+11  | Institution Name          | Text
+12  | Designation               | Dropdown / Text
+13  | Experience                | Number
+14  | Profile Photo             | Image Upload
+15  | Identity Proof            | Document Upload
+
+Do not add profile fields without approval.
+Consent checkboxes (C-15) are not profile fields.
+
+REGISTRATION WORKFLOW (SRS §4.2):
+
+Registration Page
+      ↓
+Personal Information
+      ↓
+Mobile OTP Verification
+      ↓
+Document Upload (Photo, Identity Proof)
+      ↓
+Select Membership Plan
+      ↓
+Payment (if fee applies — Phase 7)
+      ↓
+Submit Application
+      ↓
+Registration Reference Generated
+      ↓
+Status: Submitted → Pending Verification (Phase 8)
+
+MEMBERSHIP STATUSES (SRS §4.3 — exactly these):
+
+Draft
+Submitted
+Pending Verification
+Approved
+Rejected
+Suspended
+Expired
+
+PROPOSED TRANSITIONS (confirm):
+
+Draft                → Submitted (payment complete if fee applies)
+Submitted            → Pending Verification
+Pending Verification → Approved / Rejected
+Approved             → Suspended / Expired
+Suspended            → Approved (Reactivate)
+Expired              → Approved (Renewal)
+Rejected             → ? (re-application rule = business decision)
+
+Every transition is recorded in membership_status_history.
+
+FEATURES:
+
+- Save as Draft and resume
+- Unique, non-guessable Registration Reference
+- Server-side validation of every field
+- File type, size and dimension validation (limits configurable)
+- Application preview before submit
+- Bilingual form and validation messages
+
+SECURITY:
+
+- Uploads stored on private disk with random file names
+- MIME sniffing, not extension trust
+- Identity proof viewable only by the owner and authorized
+  verification roles, via authorized streaming
+- Rate limiting
+- CSRF protection
+- Duplicate mobile / email protection
+
+DO NOT INVENT:
+Minimum age, mandatory experience, who is eligible to join,
+re-application rules.
+
+TEST:
+
+[ ] Registration with all 15 fields
+[ ] Validation of each field
+[ ] Draft save and resume
+[ ] Document upload
+[ ] Invalid file rejected
+[ ] Zero-fee plan submission
+[ ] Paid plan blocked until payment confirmed
+[ ] Registration Reference unique
+[ ] Duplicate registration blocked
+[ ] Private document access
+
+
+============================================================
+PHASE 7 — MEMBERSHIP PAYMENT SYSTEM
+============================================================
+
+SRS REF: §7
+
+OBJECTIVE:
+Integrate Razorpay (or approved provider) securely.
+
+PAYMENT PURPOSES:
+
+- Registration Fee
+- Annual / Renewal Fee
+- Nomination Fee (used by Phase 14)
+
+PROVIDER ABSTRACTION:
+
+PaymentGatewayInterface
+    RazorpayGateway
+    (other approved provider later)
+
+FLOW:
+
+Internal Payable (application / renewal / nomination)
+      ↓
+Server calculates amount from configuration (never from client)
+      ↓
+payment_transactions record (status: created)
+      ↓
+Razorpay Order
+      ↓
+Member Payment (Checkout)
+      ↓
+Callback — signature verification
+      ↓
+Webhook — webhook signature verification
+      ↓
+Payment verification (status captured, amount & currency match)
+      ↓
+Mark Paid (idempotent)
+      ↓
+Domain update (application submitted / membership renewed /
+               nomination fee paid)
+      ↓
+Automatic Receipt
+      ↓
+Notification (Payment Success / Failure)
+
+IMPLEMENT:
+
+- Payment creation
+- Payment verification
+- Signature verification
+- Webhook verification
+- Idempotency (gateway event ID + unique gateway IDs)
+- Duplicate payment protection (one active order per payable;
+  extra captures flagged for refund record)
+- Failed payment handling and retry
+- Payment timeout / order expiry
+- Reconciliation job (pending payments re-checked with gateway)
+- Refund records (§7)
+- Automatic receipt generation (PDF)
+- Payment status and transaction history
+- Payment reports
+
+CRITICAL:
+
+Never mark payment successful based only on the frontend response.
+Never trust amounts sent by the client.
+No fake payment success in any environment
+(test doubles only inside automated tests).
+
+DO NOT INVENT:
+Fee amounts, GST/tax on fees, refund eligibility, whether refunds
+are executed through the gateway or only recorded, receipt number
+format, convenience fees, payment settlement policy.
+
+TEST:
+
+[ ] Successful payment
+[ ] Failed payment
+[ ] Duplicate webhook
+[ ] Invalid callback signature
+[ ] Invalid webhook signature
+[ ] Amount tampering
+[ ] Payment timeout
+[ ] Late capture after timeout
+[ ] Refund record
+[ ] Reconciliation
+[ ] Receipt generation
+
+
+============================================================
+PHASE 8 — MEMBERSHIP VERIFICATION & APPROVAL
+============================================================
+
+SRS REF: §3, §4.2, §5
+
+OBJECTIVE:
+Let authorized officers verify applications and approve members.
+
+FEATURES:
+
+- Verification queue (Submitted / Pending Verification)
+- Assign applications to Verification Officers
+- View application and documents (private, authorized)
+- Approve
+- Reject (reason — C-16)
+- Membership decision notification (WhatsApp / Email)
+
+APPROVAL FLOW:
+
+Approve
+      ↓
+Generate unique Membership ID
+(concurrency-safe sequence; format = business decision)
+      ↓
+Create member_memberships record
+(plan, start date, expiry date per plan validity)
+      ↓
+Generate Digital ID Card (Phase 9)
+      ↓
+Notification
+      ↓
+Audit log
+
+DO NOT INVENT:
+Membership ID format, "request correction" flow (not in SRS),
+automatic approval rules.
+
+TEST:
+
+[ ] Approve
+[ ] Reject with reason
+[ ] Membership ID unique under concurrent approvals
+[ ] Unassigned officer blocked
+[ ] Unauthorized role blocked
+[ ] Document access restricted
+[ ] Notification queued
+[ ] Status history recorded
+[ ] Audit log
+
+
+============================================================
+PHASE 9 — DIGITAL MEMBERSHIP CARD & QR VERIFICATION
+============================================================
+
+SRS REF: §5.1, §15
+
+CARD CONTENTS (exactly these):
+
+- Organization Logo
+- Member Photograph
+- Name
+- Membership Number
+- Designation
+- Institution
+- Validity
+- QR Verification URL
+
+RULES:
+
+- Generated only for Approved members.
+- QR points to a public verification URL with a random,
+  unguessable token (not membership number, not sequential ID).
+- Verification page shows ONLY organization-permitted fields
+  (configurable allow-list — business decision).
+- Status is shown live: a suspended/expired member's card shows
+  as not valid even if downloaded earlier.
+- Card regenerated after renewal or profile correction.
+- Download as PDF (Hindi rendering per C-08).
+- Public "Membership Verification" page (§15): whether manual
+  lookup by membership number is allowed = business decision.
+
+SECURITY:
+
+- Rate-limited verification endpoint
+- No enumeration
+- No PII beyond the allow-list
+- Verification result pages are noindex
+
+TEST:
+
+[ ] Card generated on approval
+[ ] Card contains all required fields
+[ ] Card not available to non-approved members
+[ ] QR resolves to correct member
+[ ] Only permitted fields shown
+[ ] Suspended / expired status shown
+[ ] Invalid token handled
+[ ] Rate limiting
+[ ] Hindi rendering
+
+
+============================================================
+PHASE 10 — MEMBERSHIP MANAGEMENT
+============================================================
+
+SRS REF: §5
+
+FEATURES:
+
+- General search of all members + profile view (C-05)
+- No advanced profile-detail filtering unless confirmed (§5)
+- Approve / Reject (Phase 8)
+- Suspend (with reason) / Reactivate
+- Member profile correction and permission-based editing
+- Membership renewal (renewal fee via Phase 7)
+- Membership expiry
+- Payment history and receipt management
+- Bulk Excel import
+- PDF / Excel export
+- Digital ID Card generation and QR verification (Phase 9)
+
+PROFILE CORRECTION:
+
+- Field-level permissions: which fields a member may self-edit
+  and which are admin-only = business decision.
+- Which corrections require re-verification = business decision.
+- Old and new values recorded in audit log.
+
+RENEWAL & EXPIRY (C-12):
+
+- Renewal extends validity according to plan.
+- Scheduled job marks memberships Expired after validity ends.
+- Renewal window and grace period = business decision.
+  Do not enable the expiry job until rules are confirmed.
+
+BULK EXCEL IMPORT:
+
+- Downloadable template
+- Dry-run preview with row-level errors
+- Duplicate detection (mobile / email)
+- Queued processing for large files
+- Status of imported members = business decision
+- No notifications to imported members without a confirmed
+  consent rule
+- Audit: who imported, file, row counts
+
+EXPORT:
+
+- Permission-controlled and audited
+- CSV/Excel formula injection protection
+- Queued for large exports
+
+TEST:
+
+[ ] Search
+[ ] Profile view
+[ ] Suspend / Reactivate
+[ ] Profile correction with audit
+[ ] Renewal payment
+[ ] Expiry job (once rules confirmed)
+[ ] Excel import (valid, invalid, duplicate rows)
+[ ] PDF / Excel export
+[ ] Export permission
+
+
+============================================================
+PHASE 11 — MEMBER DASHBOARD
+============================================================
+
+SRS REF: §6
+
+DASHBOARD ITEMS (exactly these):
+
+My Profile
+Edit Profile
+My Membership
+Download ID Card
+Renewal
+Payment History
+Receipts
+Available Elections
+My Nominations
+My Voting
+Election Results
+Notifications
+Password Management
+Support Tickets
+
+RULES:
+
+- Election items become functional as Phases 13–19 complete;
+  show empty states until then.
+- "My Voting" shows ONLY participation status (voted / not voted,
+  confirmation reference) — never the selected candidate.
+- Every record scoped to the logged-in member (IDOR protection).
+
+TEST:
+
+[ ] All dashboard items reachable
+[ ] Member sees only own data
+[ ] ID card download
+[ ] Receipts download
+[ ] Password change
+[ ] My Voting never shows choice
+
+
+============================================================
+PHASE 12 — MAKER-CHECKER (TWO-PERSON APPROVAL) FRAMEWORK
+============================================================
+
+SRS REF: §14
+
+OBJECTIVE:
+Provide the optional two-person approval required for
+important election actions.
+
+WHICH ACTIONS REQUIRE IT = BUSINESS DECISION (configurable per
+action). Candidate actions to present for confirmation:
+
+- Election schedule publication / change after publication
+- Final candidate list publication
+- Voter list approval / publication / freeze
+- Voter list amendment after freeze
+- Voting window change (only if allowed at all)
+- Result approval / publication
+- Tie resolution
+- Election cancellation (only if allowed at all)
+
+RULES:
+
+- Maker ≠ Checker.
+- Checker must hold the relevant permission.
+- Request stores a snapshot of the proposed change and a reason.
+- Approve / reject with comment.
+- Action executes only after approval.
+- Request becomes invalid if the target changed after submission.
+- Requests can expire.
+- Every step audited.
+
+TEST:
+
+[ ] Maker cannot approve own request
+[ ] Unauthorized checker blocked
+[ ] Action not executed before approval
+[ ] Rejected request not executed
+[ ] Stale request rejected
+[ ] Audit log
+
+
+============================================================
+PHASE 13 — ELECTION MANAGEMENT
+============================================================
+
+SRS REF: §8
+
+ELECTION CREATION FIELDS (SRS §8.1 — exactly these):
+
+Election Name / Code      title and unique identifier
+Election Type             National (C-03)
+Description & Rules       election details and approved rules
+Nomination Start / End    nomination application window
+Scrutiny Date             nomination verification date
+Withdrawal Date           candidate withdrawal deadline
+Final Candidate Date      final candidate list publication
+Voting Start / End        voting window
+Result Date               result declaration date
+
+ELECTION LEVEL:
+National (C-03)
+
+ELECTION POSITIONS (SRS §8.3):
+National President
+Vice President
+General Secretary
+
+PER-ELECTION CONFIGURATION (SRS §8.3):
+
+- Positions
+- Seats per position
+- Candidate eligibility (rules = business decision)
+- Geographical scope (fixed: National — C-02)
+- Election rules (election_rules)
+
+SCHEDULE VALIDATION (derived from SRS field meanings — confirm):
+
+Nomination Start < Nomination End ≤ Scrutiny Date
+  ≤ Withdrawal Date ≤ Final Candidate Date
+  < Voting Start < Voting End ≤ Result Date
+
+PROPOSED ELECTION LIFECYCLE (technical — confirm):
+
+Draft
+  ↓
+Published / Announced
+  ↓
+Nomination Open
+  ↓
+Nomination Closed
+  ↓
+Scrutiny
+  ↓
+Withdrawal Period
+  ↓
+Final Candidates Published
+  ↓
+Voting Open
+  ↓
+Voting Closed
+  ↓
+Counting
+  ↓
+Result Pending Approval
+  ↓
+Result Published
+  ↓
+Archived
+
+Cancelled / Postponed: NOT defined in SRS → business decision.
+
+RULES:
+
+- Election Officer assignment (Phase 4).
+- Progressive locking: positions/seats locked once nominations
+  open; voting dates locked once voting opens (changes only via
+  maker-checker if approved).
+- Transitions driven by scheduler (Phase 28) and server time.
+- Election Announcement notification (§13).
+- Public pages: Elections, Election Schedule.
+- election_status_history and election_audit_logs.
+
+TEST:
+
+[ ] Election create / update
+[ ] Unique code
+[ ] Schedule validation
+[ ] Positions and seats
+[ ] Election rules
+[ ] Officer assignment
+[ ] Lifecycle transitions
+[ ] Locked fields cannot change
+[ ] Announcement notification
+[ ] Audit log
+
+
+============================================================
+PHASE 14 — CANDIDATE NOMINATION
+============================================================
+
+SRS REF: §9
+
+NOMINATION FORM (SRS §9 — exactly these 6 fields):
+
+No. | Field                           | Input Type
+----+---------------------------------+------------------
+1   | Election Name                   | Dropdown
+2   | Applying For Post               | Dropdown
+3   | Manifesto                       | Rich Text Editor
+4   | Candidate Introduction          | Text Area
+5   | Supporting Documents            | File Upload
+6   | Nomination Fee (if applicable)  | Payment
+
+AUTOMATIC MEMBER INFORMATION (SRS §9.1 — read-only, fetched
+from the registration profile and snapshotted at submission):
+
+Member Name
+Membership ID
+Mobile Number
+Email
+Profile Photo
+Address
+Institution Name
+Designation
+
+Do not add form fields. Do not ask the member to re-enter
+auto-fetched details.
+
+NOMINATION WORKFLOW (SRS §9.2):
+
+Member Login
+      ↓
+Available Elections
+      ↓
+Only Eligible Elections and Posts shown
+      ↓
+Submit 6-field Nomination Form
+      ↓
+Nomination Fee Payment (if applicable)
+      ↓
+Unique Nomination ID
+      ↓
+Review (Phase 15)
+      ↓
+Approved Candidate → Final Candidate List
+
+NOMINATION STATUSES (SRS §9.3 — exactly these):
+
+Submitted
+Payment Pending
+Under Review
+Approved
+Rejected
+Withdrawn
+
+RULES (SRS §9.3):
+
+- Only Approved and eligible members may nominate
+  (membership not Suspended / Expired).
+- Submission only inside the Nomination Start–End window
+  (server time).
+- Duplicate nomination for the same election/post blocked.
+- Nomination fee configurable per election or post.
+- Manifesto HTML sanitized with an allow-list (XSS).
+- Supporting documents on private disk.
+- Nomination Submitted notification.
+
+DO NOT INVENT:
+Candidate eligibility criteria per post, whether a member may
+contest multiple posts in one election, edit-after-submit rules,
+nomination fee amounts, refund of nomination fee on rejection or
+withdrawal.
+
+TEST:
+
+[ ] Eligible member can nominate
+[ ] Ineligible / suspended / expired member blocked
+[ ] Only eligible posts shown
+[ ] Outside nomination window blocked
+[ ] Duplicate nomination blocked
+[ ] Auto-fetched details correct
+[ ] Fee payment flow
+[ ] Zero-fee nomination
+[ ] Unique Nomination ID
+[ ] Manifesto XSS sanitized
+
+
+============================================================
+PHASE 15 — NOMINATION SCRUTINY, WITHDRAWAL & FINAL CANDIDATE LIST
+============================================================
+
+SRS REF: §9.2, §9.3, §8.1
+
+FEATURES:
+
+- Review queue per election (assigned officers — C-06)
+- View nomination and documents (private, authorized)
+- Approve
+- Reject (reason MANDATORY — SRS §9.3)
+- Scrutiny Date enforcement
+- Candidate withdrawal until Withdrawal Date → status Withdrawn
+  (who initiates and whether approval is needed = business decision)
+- Final Candidate List at/after Final Candidate Date
+  (publication via maker-checker if enabled)
+- candidates records created from approved nominations
+- ballot_options generated from the final candidate list
+  (display order rule = business decision; configurable)
+- Public Candidate List shows only permitted information
+  (configurable allow-list)
+- Nomination Decision notification
+
+DO NOT INVENT:
+Handling of uncontested posts (candidates ≤ seats) or posts with
+no candidates; public candidate list field set; ballot order.
+
+TEST:
+
+[ ] Approve nomination
+[ ] Reject requires reason
+[ ] Unassigned officer blocked
+[ ] Withdrawal before deadline
+[ ] Withdrawal after deadline blocked
+[ ] Final candidate list correct
+[ ] Withdrawn / rejected not in list
+[ ] Public list shows only permitted fields
+[ ] ballot_options generated correctly
+[ ] Notification
+[ ] Audit log
+
+
+============================================================
+PHASE 16 — VOTER MANAGEMENT
+============================================================
+
+SRS REF: §10
+
+FEATURES:
+
+- Election-wise voter list (National level)
+- Active membership verification
+- Membership fee status verification
+- Election-specific eligibility rules
+- Minimum membership duration (value configured per election)
+- Final voter list approval
+- Publication
+- Freeze
+- Version history
+- PDF / Excel export
+
+FLOW:
+
+Configure eligibility rules (election_rules)
+      ↓
+Generate draft voter list (queued for large membership)
+      ↓
+Review (exclusions with reasons)
+      ↓
+Approve
+      ↓
+Publish
+      ↓
+Freeze
+      ↓
+Voting uses ONLY the frozen version
+
+RULES:
+
+- Every regeneration creates a new voter_list_versions record.
+- Diff between versions available.
+- A frozen version is immutable.
+- After freeze, changes only through the authorized amendment
+  process: permission + reason + maker-checker (if enabled)
+  + new version + audit trail (SRS §10).
+- Member can see own eligibility status on the dashboard.
+
+DO NOT INVENT:
+Minimum membership duration value, eligibility cut-off date,
+where the voter list is published and which fields are visible,
+whether officials/candidates may vote.
+
+TEST:
+
+[ ] Eligible member included
+[ ] Expired / suspended / unpaid member excluded
+[ ] Minimum duration rule
+[ ] Version created on regeneration
+[ ] Approve / publish / freeze
+[ ] Frozen list cannot be edited directly
+[ ] Authorized amendment creates new version + audit
+[ ] Export
+[ ] Large list generation
+
+
+============================================================
+PHASE 17 — BALLOT SECRECY ARCHITECTURE
+============================================================
+
+SRS REF: §11.2, §18
+
+THIS IS A CRITICAL ELECTION-INTEGRITY MODULE.
+
+OBJECTIVE:
+Implement the mandatory separation between the Voter Eligibility
+Ledger and the Anonymous Ballot Store, so that no ballot can be
+linked to a member.
+
+CREATE:
+
+VoterEligibilityService
+VotingSessionService
+ParticipationLedger
+AnonymousBallotStore
+BallotCastService
+BallotBoxSealService
+
+DESIGN:
+
+VOTER SIDE (identity known)       BALLOT SIDE (identity unknown)
+-----------------------------     ------------------------------
+voter_eligibility                 ballot_records
+voting_sessions                   ballot_options
+voter_participations              ballot_box_seals
+  (voted? per contest,
+   hashed confirmation ref)
+
+      NO shared key — NO foreign key — NO timestamp correlation
+
+CAST TRANSACTION (one database transaction):
+
+1. Lock participation row (election, contest, member) FOR UPDATE.
+2. Verify:
+   - member is in the frozen voter list
+   - voting window is open (server time, checked at commit)
+   - step-up verified voting session is valid
+   - member has not voted in this contest
+3. Validate selection against ballot_options and seat count.
+4. Mark participation as voted (voted_at, hashed confirmation ref).
+5. Insert ballot_records row:
+   random UUID v4, election_id, position_id, option, integrity_hash.
+   No identity. No timestamp.
+6. Commit.
+   Any failure → full rollback.
+   Never a ballot without participation.
+   Never participation without a ballot.
+7. Show Vote Confirmation Reference (C-14) — stored only on the
+   voter side, never in the ballot store.
+
+LEAKAGE CONTROLS:
+
+- No auto-increment or time-ordered IDs for ballots.
+- No timestamps on ballots; never read/export ballots in
+  insertion order.
+- Ballot box sealed at voting close: digest over ballots sorted
+  by random ID (NOT an insertion-order hash chain, which would
+  reveal sequence).
+- Never log selections: application logs, query logs, exception
+  trackers, queue payloads, analytics, audit logs.
+- Ballot casting is synchronous — never queued.
+- MySQL general query log disabled in production; binary log
+  access restricted and retention limited.
+- Least-privilege DB accounts; INSERT/SELECT only on ballot tables.
+- Backups encrypted and access-restricted (they contain both sides).
+- No admin screen lists individual ballots.
+- Per-candidate tallies hidden until voting closes
+  (configurable, secure default; confirm). Turnout counts allowed
+  (§14 "Total Votes Cast").
+- Residual risk (correlation by a privileged DB operator through
+  database transaction logs) documented for the independent
+  audit (§11.2, §20).
+
+CREATE:
+
+/docs/VOTING_AND_BALLOT_SECRECY.md
+
+TEST:
+
+[ ] Schema test: ballot_records has no identity columns
+[ ] Ballot model has no relationship to member/user
+[ ] Ballot IDs are random v4 (not time-sortable)
+[ ] Ballots have no timestamps
+[ ] Logs contain no selections
+[ ] Ballot insert failure → participation rolled back
+[ ] Participation failure → no ballot
+[ ] Ballots per contest = participations per contest
+[ ] Seal digest reproducible
+[ ] Tampered ballot detected by seal verification
+
+
+============================================================
+PHASE 18 — ONLINE VOTING
+============================================================
+
+SRS REF: §11
+
+VOTING PROCESS (SRS §11.1 — in this order):
+
+Member Login
+      ↓
+OTP / Step-up Verification
+      ↓
+Election-specific Voter Eligibility Check
+      ↓
+Ballot shown by post (National — C-02)
+      ↓
+Select Candidate
+      ↓
+Confirmation Screen
+      ↓
+Final Submission
+      ↓
+Vote Confirmation Reference
+      ↓
+Re-voting in the same contest not allowed
+
+VOTING SECURITY (SRS §11.2):
+
+- One Eligible Voter = One Vote Per Contest.
+- Voter Eligibility Ledger and Anonymous Ballot Store separate
+  (Phase 17).
+- No member identity or linkable identifier in ballot records.
+- Secure session management, HTTPS, encrypted transmission.
+- Voting window enforcement.
+- Duplicate vote prevention (row lock + unique constraint +
+  idempotency key; double-click and parallel requests).
+- Tamper-evident audit logs (Phase 26).
+- Independent security testing (Phase 36).
+- Voting disabled after election close; result verification.
+
+IMPLEMENT:
+
+- Step-up OTP (channel per C-01), short-lived voting session,
+  re-verification after expiry.
+- Number of selections per contest per C-10.
+- Ballot pages: Cache-Control no-store, short idle timeout.
+- Bilingual, accessible, mobile-responsive ballot.
+- Voting Started notification.
+- Voting Confirmation notification (Website / Email where
+  appropriate) — must NEVER contain the choice.
+- API endpoints for future Android.
+
+DO NOT INVENT:
+NOTA, abstain rules, multi-seat selection rules, voting window
+extension after an outage (dispute-resolution decision; build only
+if confirmed, with maker-checker + audit).
+
+TEST:
+
+[ ] Eligible voter can vote
+[ ] Non-eligible member blocked
+[ ] Member not in frozen list blocked
+[ ] Step-up OTP required
+[ ] Expired voting session blocked
+[ ] Vote before window blocked
+[ ] Vote after window blocked (checked at commit)
+[ ] Re-vote in same contest blocked
+[ ] Parallel duplicate submissions → exactly one ballot
+[ ] Invalid candidate / other-contest candidate rejected
+[ ] Confirmation reference shown
+[ ] Confirmation notification contains no choice
+
+
+============================================================
+PHASE 19 — VOTE COUNTING & ELECTION RESULTS
+============================================================
+
+SRS REF: §12
+
+FLOW:
+
+Voting Closed
+      ↓
+Seal Ballot Box (digest per contest)
+      ↓
+Integrity Checks
+(ballots = participations per contest; seal verified)
+      ↓
+Automatic Count (candidate-wise, per position)
+      ↓
+Winner Determination (by seats)
+      ↓
+Tie Check
+      ↓
+Tie → predefined tie-breaking rule
+      or "Tie — Pending Authorized Decision"
+      ↓
+Result Verification (recount reproduces same numbers & digest)
+      ↓
+Result Approval (maker-checker if enabled)
+      ↓
+Publication (on / after Result Date)
+      ↓
+Result PDF + Election History
+
+FEATURES (SRS §12):
+
+- Automatic vote counting
+- Candidate-wise vote count
+- Position-wise and election-wise results
+- Winner declaration
+- Predefined tie-breaking rules
+- Result verification, approval and publication
+- Result PDF download
+- Election history
+- Turnout statistics
+
+TIE-BREAKING:
+
+SRS requires "predefined" rules but does not define them.
+- Configure per election BEFORE voting starts.
+- If no rule is configured, block automatic declaration and
+  require an authorized, audited resolution.
+- Do not invent a rule (lottery, seniority, etc.).
+
+RULES:
+
+- Counting only after voting closes.
+- election_results: candidate, votes, rank, winner flag.
+- election_result_logs: count runs, verifications, approvals,
+  publications.
+- Published results are immutable; corrections only through an
+  authorized, audited process (dispute/recount process =
+  business decision).
+- Result Published notification.
+- Public Election Results page and member dashboard.
+
+TEST:
+
+[ ] Correct count on known dataset
+[ ] Position-wise results
+[ ] Multi-seat (if confirmed)
+[ ] Tie with configured rule
+[ ] Tie without rule → pending decision
+[ ] Zero votes
+[ ] Count before close blocked
+[ ] Recount reproducible
+[ ] Publish without approval blocked
+[ ] Result PDF
+[ ] Audit log
+
+
+============================================================
+PHASE 20 — NOTIFICATION SYSTEM
+============================================================
+
+SRS REF: §13, closing note
+
+CHANNELS:
+
+WhatsApp (Official Business API)
+Email
+Website (in-app)
+
+SMS and Voice Call are NOT included.
+
+EVENTS (SRS §13):
+
+Event                              Channels
+---------------------------------  ---------------------------------
+Registration / Membership Decision WhatsApp / Email
+Payment Success / Failure          WhatsApp / Email
+Election Announcement              WhatsApp (confirm Email — C-04)
+Nomination Submitted / Decision    WhatsApp / Email
+Voting Started                     WhatsApp / Website
+Voting Confirmation                Website / Email where appropriate
+Result Published                   WhatsApp / Website
+OTP                                WhatsApp / Email (C-01)
+
+IMPLEMENT:
+
+- notification_templates: bilingual, per channel, variables,
+  WhatsApp template name and approval status
+- Admin manages templates and enabled channels (§13)
+- WhatsApp consent: opt-in with timestamp and source; opt-out;
+  no WhatsApp message without consent (fallback to Email)
+- Queue jobs with retry and backoff
+- notification_logs: queued / sent / failed / delivered / read
+  where the provider supports it (status webhooks verified)
+- Provider abstraction (WhatsApp BSP and email provider =
+  business decision)
+- Bulk announcements throttled to provider limits
+- Never include OTP in logs; never include vote choice in any
+  message
+
+TEST:
+
+[ ] Each event triggers correct channels
+[ ] Disabled channel not used
+[ ] No WhatsApp without consent
+[ ] Email fallback
+[ ] Template variables rendered (en / hi)
+[ ] Failed send retried
+[ ] Delivery status tracked
+[ ] Voting confirmation contains no choice
+
+
+============================================================
+PHASE 21 — PUBLIC WEBSITE & CONTENT MANAGEMENT
+============================================================
+
+SRS REF: §15
+
+PAGES (exactly these):
+
+Home
+About Us
+Leadership
+Membership Information
+Member Registration
+Member Login
+Membership Verification
+Elections
+Candidate List
+Election Schedule
+Election Results
+Notices
+Gallery
+Contact Us
+Privacy Policy
+Terms & Conditions
+
+CMS:
+
+- website_settings: logo, organization name, contact details,
+  social links
+- Bilingual pages
+- Notices (publish date, attachments)
+- Gallery (albums, images)
+- Leadership profiles
+
+RULES:
+
+- Responsive: Mobile, Tablet, Desktop.
+- Browsers: Chrome, Edge, Firefox.
+- Page load target < 3 seconds (§19).
+- Content (including Privacy Policy and Terms) supplied by the
+  organization; legal opinion is out of scope (§2.2).
+- Contact Us form (vs information only) = business decision.
+- SEO basics; noindex on verification results.
+
+TEST:
+
+[ ] All 16 pages render (en / hi)
+[ ] CMS edits reflected
+[ ] Candidate list / schedule / results show correct data
+[ ] Responsive layouts
+[ ] Page load target
+
+
+============================================================
+PHASE 22 — SUPPORT & HELPDESK
+============================================================
+
+SRS REF: §17
+
+MEMBER FEATURES:
+
+- Create ticket
+- Choose category
+- Upload supporting document
+- View ticket status
+- View reply history
+
+CATEGORIES (exactly these):
+
+Registration
+Membership
+Payment
+Nomination
+Voting
+Other
+
+ADMIN FEATURES:
+
+- Ticket queue
+- Reply
+- Change status
+
+RULES:
+
+- Ticket statuses not defined in SRS → propose
+  Open / In Progress / Resolved / Closed (confirm).
+- Handling role not defined → support.* permissions assignable.
+- Attachments private; IDOR protection.
+- Voting tickets must never request or display vote choices.
+- Reply notifications not listed in §13 → optional, confirm.
+
+TEST:
+
+[ ] Create ticket
+[ ] Attachment upload
+[ ] Reply history
+[ ] Status change
+[ ] Member sees only own tickets
+[ ] Permission enforced
+
+
+============================================================
+PHASE 23 — ADMIN DASHBOARD & ELECTION MONITORING
+============================================================
+
+SRS REF: §14
+
+STATISTICS (exactly these):
+
+Total Members
+Active Members
+Pending Registrations
+Membership Revenue
+Total / Active Elections
+Total Candidates
+Pending Nominations
+Eligible Voters
+Total Votes Cast
+
+ADMIN MODULES (SRS §14):
+
+- Member Management and Verification Queue
+- Election, Position and Schedule Management
+- Nomination Review and Candidate Approval
+- Voter List Management and Election Monitoring
+- Payment, Notification and Support Management
+- Reports, Website Settings and Audit Logs
+
+ELECTION MONITORING:
+
+- Voting status per election
+- Live turnout per contest (counts only)
+- OTP failure spikes
+- Error rates and queue health
+
+RULES:
+
+- Role-scoped: Election Officer sees assigned elections only;
+  Verification Officer sees own queue.
+- Cached aggregates for performance.
+- Charts are not required by the SRS (optional).
+
+TEST:
+
+[ ] Statistics correct
+[ ] Role-scoped dashboards
+[ ] Turnout shows counts only
+[ ] No per-candidate tallies during voting (per Phase 17 setting)
+
+
+============================================================
+PHASE 24 — REPORTS & ANALYTICS
+============================================================
+
+SRS REF: §16
+
+REPORTS (exactly these):
+
+- Total, Active and Pending Member Reports
+- National Level Membership Reports
+- Membership Payment and Renewal Reports
+- Election-wise Nomination and Candidate Reports
+- Eligible Voter and Voting Turnout Reports
+- Election Result and Audit Reports
+
+FORMATS:
+
+PDF
+Excel
+CSV
+
+FEATURES:
+
+- Search (respect C-05)
+- Date range
+- Sort
+- Pagination
+- Queued background generation for large reports
+- Expiring download links
+- Permission + audit on every export
+- Formula-injection-safe CSV/Excel
+
+RULES:
+
+- No report may expose individual vote choices.
+- Turnout reports are aggregate.
+- A "who voted" participation report = secrecy/business decision
+  (default: not available).
+
+TEST:
+
+[ ] Each report correct
+[ ] PDF / Excel / CSV export
+[ ] Large report queued
+[ ] Permission enforced
+[ ] Export audited
+
+
+============================================================
+PHASE 25 — REST API v1 (ANDROID-READY)
+============================================================
+
+SRS REF: §2.1, §21, §24
+
+Build API endpoints alongside each phase. This phase
+consolidates, documents and verifies them.
+
+CREATE:
+
+/api/v1/
+
+AUTH:
+
+POST /api/v1/auth/register
+POST /api/v1/auth/send-otp
+POST /api/v1/auth/verify-otp
+POST /api/v1/auth/login
+POST /api/v1/auth/logout
+POST /api/v1/auth/forgot-password
+POST /api/v1/auth/reset-password
+
+MEMBER:
+
+GET  /api/v1/member/profile
+PUT  /api/v1/member/profile
+POST /api/v1/member/documents
+GET  /api/v1/member/membership
+GET  /api/v1/member/id-card
+POST /api/v1/member/renewal
+GET  /api/v1/member/payments
+GET  /api/v1/member/receipts/{id}
+
+REGISTRATION:
+
+GET  /api/v1/membership-plans
+GET  /api/v1/registration
+PUT  /api/v1/registration
+POST /api/v1/registration/submit
+
+PAYMENTS:
+
+POST /api/v1/payments/create
+POST /api/v1/payments/verify
+POST /api/v1/payments/webhook
+
+VERIFICATION (public):
+
+GET  /api/v1/verify/{token}
+
+ELECTIONS:
+
+GET  /api/v1/elections
+GET  /api/v1/elections/{id}
+GET  /api/v1/elections/{id}/positions
+GET  /api/v1/elections/{id}/candidates
+GET  /api/v1/elections/{id}/results
+
+NOMINATIONS:
+
+GET  /api/v1/nominations
+POST /api/v1/nominations
+GET  /api/v1/nominations/{id}
+POST /api/v1/nominations/{id}/withdraw
+
+VOTING:
+
+GET  /api/v1/elections/{id}/my-eligibility
+POST /api/v1/elections/{id}/voting/step-up
+POST /api/v1/elections/{id}/voting/verify
+GET  /api/v1/elections/{id}/ballot
+POST /api/v1/elections/{id}/ballot/cast
+GET  /api/v1/elections/{id}/my-voting-status
+
+NOTIFICATIONS:
+
+GET  /api/v1/notifications
+POST /api/v1/notifications/{id}/read
+
+SUPPORT:
+
+GET  /api/v1/support/tickets
+POST /api/v1/support/tickets
+GET  /api/v1/support/tickets/{id}
+POST /api/v1/support/tickets/{id}/replies
+
+PUBLIC CONTENT:
+
+GET  /api/v1/public/settings
+GET  /api/v1/public/pages/{slug}
+GET  /api/v1/public/notices
+GET  /api/v1/public/gallery
+
+API REQUIREMENTS:
+
+- Authentication (Sanctum tokens)
+- Authorization (same policies as web)
+- Validation (same Form Requests as web)
+- Pagination
+- Filtering
+- Sorting
+- Rate limiting
+- API Resources
+- Consistent JSON response envelope
+- Proper HTTP status codes
+- Localization via Accept-Language (en / hi)
+- Idempotency key on payment create and ballot cast
+- OpenAPI specification
+- No admin API unless approved (admin panel is web-only in SRS)
+
+CREATE:
+
+/docs/API.md
+/docs/openapi.yaml
+
+TEST:
+
+[ ] Every endpoint authenticated / authorized correctly
+[ ] Validation errors consistent
+[ ] Pagination
+[ ] Rate limiting
+[ ] IDOR on member resources
+[ ] Ballot cast idempotency
+[ ] Hindi / English responses
+
+
+============================================================
+PHASE 26 — TAMPER-EVIDENT AUDIT LOGGING
+============================================================
+
+SRS REF: §1.2, §11.2, §19, §25
+
+LOG:
+
+Admin Login / Logout / Failed Login
+MFA Events
+Member Approval / Rejection
+Member Suspension / Reactivation
+Profile Corrections
+Membership ID Generation
+ID Card Generation / Regeneration
+Plan & Fee Changes
+Payment Status Changes
+Refund Records
+Election Create / Update / Schedule Change
+Position / Seat / Rule Changes
+Officer Assignment
+Nomination Decisions
+Candidate Withdrawal
+Candidate List Publication
+Voter List Generate / Approve / Publish / Freeze / Amend
+Voting Window Open / Close
+Ballot Box Seal
+Count Runs
+Result Verification / Approval / Publication
+Tie Resolution
+Maker-Checker Requests and Decisions
+Notification Template Changes
+Website Settings Changes
+Role / Permission Changes
+Data Imports and Exports
+System Settings Changes
+
+FIELDS:
+
+id
+actor_user_id
+actor_role
+action
+module
+subject_type
+subject_id
+election_id
+old_value
+new_value
+reason
+ip_address
+user_agent
+created_at
+prev_hash
+hash
+
+TABLES:
+
+admin_activity_logs
+login_logs
+election_audit_logs
+election_result_logs
+
+IMPLEMENT:
+
+- Append-only: no update/delete routes; DB grants or triggers
+  block UPDATE/DELETE.
+- Hash chain: hash = SHA-256(prev_hash + canonical record).
+- Periodic export of the chain head off-server.
+- Verification command: php artisan audit:verify
+- Audit viewer (audit.view): search, filter, export.
+- Never store OTPs, passwords, tokens, ballot choices or full
+  identity document numbers in audit values.
+- Ballot-side audit is aggregate only (seal created, count run) —
+  never per-ballot with time.
+
+TEST:
+
+[ ] Each listed event logged
+[ ] Update / delete blocked
+[ ] Hash chain verifies
+[ ] Tampered row detected
+[ ] No secrets or vote choices in logs
+
+
+============================================================
+PHASE 27 — SECURITY HARDENING
+============================================================
+
+SRS REF: §11.2, §20
+
+IMPLEMENT:
+
+HTTPS
+Secure Login
+OTP Verification
+Password Hashing
+Admin Multi-Factor Authentication
+Role-Based Authorization
+Permission-Based Data Access
+SQL Injection Protection
+XSS Protection (incl. rich-text manifesto sanitization)
+CSRF Protection
+Secure File Upload Validation and Access Control
+API Authentication
+Rate Limiting
+Login Rate Limiting
+OTP Rate Limiting
+Session Security (secure, HttpOnly, SameSite cookies)
+Security Headers (CSP, HSTS, X-Frame-Options, etc.)
+Payment Signature Verification
+Webhook Verification
+Ballot Secrecy Controls (Phase 17)
+Tamper-Evident Audit Logs (Phase 26)
+Database Backup, Monitoring and Recovery Testing
+Election-Specific Security Review
+
+TEST:
+
+SQL Injection
+XSS (manifesto, notices, ticket replies, names)
+CSRF
+IDOR (documents, receipts, nominations, tickets, ID cards)
+Broken Authorization
+Election Officer accessing unassigned election
+Privilege Escalation
+Mass Assignment
+Brute Force
+OTP Abuse / OTP flooding
+File Upload (malicious files, SVG XSS, polyglots, oversize)
+Payment Manipulation
+Webhook Forgery / Replay
+Double Voting (race conditions)
+Voting Outside Window
+Ballot Tampering
+Ballot De-anonymization (IDs, timing, logs, exports)
+Voter List Tampering After Freeze
+Result Manipulation
+QR Token Enumeration
+CSV / Excel Formula Injection
+Session Attacks (fixation, hijacking)
+API Rate Limit Bypass
+
+CREATE:
+
+/docs/SECURITY.md
+
+
+============================================================
+PHASE 28 — QUEUE & SCHEDULER
+============================================================
+
+QUEUE JOBS:
+
+Send WhatsApp
+Send Email
+Bulk Notifications
+Payment Reconciliation
+Receipt Generation
+ID Card Generation
+Bulk Member Import
+Report / Export Generation
+Voter List Generation
+Vote Counting
+Audit Chain Anchoring
+Backups
+
+SCHEDULER:
+
+Election state transitions (nomination / voting open & close)
+Membership expiry (only after rules confirmed)
+Payment reconciliation
+Expired OTP cleanup
+Voting session cleanup
+Audit chain verification
+Backups
+
+RULES:
+
+- Voting window enforcement must NOT depend only on the
+  scheduler — ballot cast checks server time itself.
+- Renewal reminders are not in the SRS → do not add without
+  approval.
+- Jobs are idempotent.
+- Never put identity + ballot choice in a job payload
+  (ballot casting is never queued).
+- Supervisor configuration for workers.
+- Failed job alerting.
+
+Do not execute heavy processing synchronously when it can safely
+run in the background.
+
+
+============================================================
+PHASE 29 — FRONTEND COMPLETION & LOCALIZATION
+============================================================
+
+PUBLIC:
+
+Home
+About Us
+Leadership
+Membership Information
+Member Registration
+Member Login
+Forgot Password
+Membership Verification
+Elections
+Candidate List
+Election Schedule
+Election Results
+Notices
+Gallery
+Contact Us
+Privacy Policy
+Terms & Conditions
+
+MEMBER:
+
+Dashboard
+My Profile
+Edit Profile
+My Membership
+Download ID Card
+Renewal
+Payment History
+Receipts
+Available Elections
+Nomination Form
+My Nominations
+Ballot / Voting
+My Voting
+Election Results
+Notifications
+Password Management
+Support Tickets
+
+ADMIN:
+
+Dashboard
+Members
+Verification Queue
+Membership Plans
+Payments
+Location Master
+Masters
+Elections
+Positions & Schedule
+Nominations
+Candidates
+Voter Lists
+Election Monitoring
+Results
+Maker-Checker Approvals
+Notifications & Templates
+Website / CMS
+Support Tickets
+Reports
+Admin Users & Roles
+Settings
+Audit Logs
+
+UI REQUIREMENTS:
+
+- Bootstrap 5
+- Responsive (Mobile, Tablet, Desktop)
+- Chrome, Edge, Firefox
+- Clean, consistent components
+- Loading states
+- Empty states
+- Error states
+- Bilingual validation messages
+- Search
+- Pagination
+- Confirmation dialogs (vote submission, freeze, publish,
+  suspend, reject)
+- Accessibility (labels, contrast, keyboard navigation)
+- Hindi & English complete — automated check for missing keys
+- Page load < 3 seconds
+- No business logic in Blade or JavaScript
+
+
+============================================================
+PHASE 30 — AUTOMATED TESTING
+============================================================
+
+UNIT TESTS:
+
+OTP Generation / Verification
+Membership Status Transitions
+Membership ID Generation
+Fee Calculation (from plan configuration)
+Payment Signature Verification
+Webhook Verification
+Schedule Validation
+Nomination Eligibility
+Voter Eligibility Rules
+Ballot Cast Validation
+Vote Counting
+Tie Handling
+Seal Digest
+Audit Hash Chain
+Maker-Checker Rules
+
+FEATURE TESTS:
+
+Registration
+OTP
+Login
+Admin MFA
+RBAC / Assignments
+Membership Verification
+Digital ID Card & QR
+Membership Management
+Renewal
+Payment
+Election Management
+Nomination
+Scrutiny & Withdrawal
+Voter List
+Voting
+Results
+Notifications
+Public Website
+Support
+Reports
+API
+Audit Logs
+
+CREATE:
+
+/docs/TESTING.md
+
+
+============================================================
+PHASE 31 — ELECTION INTEGRITY TESTING
+============================================================
+
+Test:
+
+1 Contest, 1 Seat
+Multiple Contests in One Election
+Multi-Seat Contest (if confirmed — C-10)
+Frozen Voter List Only
+Member Added After Freeze (blocked unless authorized amendment)
+Suspended Member After Freeze (per confirmed rule)
+Duplicate Vote (sequential)
+Duplicate Vote (parallel)
+Vote at Window Boundaries
+Withdrawn Candidate Not on Ballot
+Ballot Count = Participation Count
+Seal Verification
+Recount Reproducibility
+Tie With Rule
+Tie Without Rule
+Zero Votes
+Ballot Anonymity (schema, IDs, timestamps, logs, exports)
+
+Example:
+
+Election: 3 positions, 1 seat each
+Frozen voter list: 10 members
+
+President candidates: A, B, C
+Vice President candidates: D, E
+General Secretary candidates: F, G
+
+Votes cast:
+President:          A = 4, B = 3, C = 1   (8 voted)
+Vice President:     D = 3, E = 4          (7 voted)
+General Secretary:  F = 4, G = 4          (8 voted)
+
+Expected:
+
+President:
+Ballots = 8 = Participations = 8
+Winner = A
+Turnout = 80%
+
+Vice President:
+Ballots = 7 = Participations = 7
+Winner = E
+Turnout = 70%
+
+General Secretary:
+Ballots = 8 = Participations = 8
+TIE (F = G = 4)
+→ apply configured tie-breaking rule, or
+→ "Tie — Pending Authorized Decision"
+
+A member who already voted for President tries again:
+→ rejected; President count stays 8.
+
+Recount:
+→ identical numbers and identical seal digest.
+
+Ballot rows:
+→ contain no member identity and cannot be joined to voter tables.
+
+
+============================================================
+PHASE 32 — PAYMENT & CONCURRENCY TESTING
+============================================================
+
+Test:
+
+- Concurrent duplicate vote submissions → exactly one ballot
+- Concurrent membership approvals → unique Membership IDs
+- Concurrent nominations for same post → one nomination
+- Duplicate payment webhook → single payment effect
+- Webhook before callback / callback before webhook
+- Payment captured after timeout
+- Double payment for same application
+- Voter list amendment racing with freeze
+- Vote exactly at voting end time
+- Transaction rollback
+
+Election and payment operations must never partially commit.
+
+
+============================================================
+PHASE 33 — PERFORMANCE TESTING
+============================================================
+
+Test:
+
+- Large member database (target size = business decision)
+- Member search
+- Bulk Excel import
+- Voter list generation
+- Voting surge at window open
+  (target concurrent voters = business decision / server capacity)
+- Vote counting
+- Large reports and exports
+- Public website page load < 3 seconds (§19)
+
+Optimize:
+
+- Database indexes
+- Queries
+- Eager loading
+- Pagination
+- Caching
+- Queues
+
+Prevent N+1 queries.
+
+
+============================================================
+PHASE 34 — MOCK ELECTION & USER ACCEPTANCE TESTING
+============================================================
+
+OBJECTIVE:
+Prove the full lifecycle with organization officials before any
+live election.
+
+TASKS:
+
+- Staging environment with production-like configuration.
+- Full dry-run election:
+  Create Election → Positions → Nominations → Scrutiny →
+  Withdrawal → Final Candidate List → Voter List → Freeze →
+  Voting → Close → Count → Verify → Approve → Publish
+- Real WhatsApp / Email templates on test recipients.
+- Razorpay test mode.
+- Hindi and English walkthrough.
+- Rehearse the Election Day Runbook.
+- Log defects; fix; re-test.
+- Collect UAT sign-off.
+
+CREATE:
+
+/docs/ELECTION_DAY_RUNBOOK.md
+/docs/UAT_REPORT.md
+
+
+============================================================
+PHASE 35 — BACKUP & DISASTER RECOVERY
+============================================================
+
+SRS REF: §19, §20
+
+IMPLEMENT:
+
+Automated Daily Database Backup
+Storage Backup (private documents, receipts, cards)
+Off-site Backup (recommended — confirm)
+Backup Encryption
+Backup Retention (period = business decision)
+Backup Verification
+Restore Testing (documented and tested — §19)
+Election-period Backup Frequency (business decision)
+
+DOCUMENT:
+
+RPO (business decision)
+RTO (business decision)
+Recovery Process
+Incident Handling During Voting Window
+(links to ELECTION_DAY_RUNBOOK.md)
+
+NOTE:
+Backups contain both voter-side and ballot-side tables.
+Apply the same access restrictions as production.
+
+CREATE:
+
+/docs/DISASTER_RECOVERY.md
+
+
+============================================================
+PHASE 36 — ELECTION SECURITY REVIEW & INDEPENDENT AUDIT READINESS
+============================================================
+
+SRS REF: §11.2, §20, §2.2
+
+TASKS:
+
+- Internal election-specific security review.
+- Threat model (e.g., STRIDE) for: voting, ballot secrecy,
+  voter list, results, admin access, payments.
+- Prepare audit pack:
+  architecture, ballot secrecy design, database schema,
+  access matrix, test reports, audit chain verification output.
+- Support the organization-appointed independent auditor /
+  security tester (required by SRS).
+  External cybersecurity certification and legal opinion are
+  OUT OF SCOPE (§2.2).
+- Fix all critical and high findings before any live election.
+- Re-test.
+
+COMPLETION:
+
+[ ] Threat model documented
+[ ] Audit pack delivered
+[ ] Independent testing completed
+[ ] Critical / high findings fixed and re-tested
+
+
+============================================================
+PHASE 37 — PRODUCTION DEPLOYMENT
+============================================================
+
+SRS REF: §19, §21
+
+ARCHITECTURE:
+
+Internet
+     ↓
+Nginx (TLS)
+     ↓
+PHP-FPM / Laravel 12
+     ↓
+MySQL
+     +
+Queue Worker (Supervisor)
+     +
+Scheduler (cron)
+     +
+Private Storage
+     +
+WhatsApp Business API / Email / Razorpay
+
+CONFIGURE:
+
+Linux VPS hardening (firewall, SSH keys, fail2ban, updates)
+Nginx
+SSL
+PHP-FPM
+Production .env (APP_DEBUG=false)
+MySQL (least-privilege users, general log off, binlog policy)
+Queue Workers
+Scheduler
+Storage permissions
+Mail
+WhatsApp Business API
+Razorpay live keys and webhook
+NTP time synchronization
+Logging and log rotation
+Monitoring and alerting (99.5% availability target, §19)
+Backups
+Git-based deployment (zero-downtime releases)
+Staging environment
+Deployment freeze during nomination/voting windows
+
+CREATE:
+
+/docs/DEPLOYMENT.md
+/docs/DEPLOYMENT_REPORT.md
+
+
+============================================================
+PHASE 38 — FINAL QA & ACCEPTANCE
+============================================================
+
+CHECK:
+
+Public Website                [ ]
+Hindi / English               [ ]
+Registration                  [ ]
+OTP                           [ ]
+Login                         [ ]
+Password Reset                [ ]
+Admin MFA                     [ ]
+RBAC & Assignments            [ ]
+Location Master               [ ]
+Membership Plans              [ ]
+Payment                       [ ]
+Payment Webhook               [ ]
+Payment Reconciliation        [ ]
+Receipts                      [ ]
+Refund Records                [ ]
+Membership Verification       [ ]
+Membership ID                 [ ]
+Digital ID Card               [ ]
+QR Verification               [ ]
+Membership Management         [ ]
+Renewal / Expiry              [ ]
+Bulk Import / Export          [ ]
+Member Dashboard              [ ]
+Maker-Checker                 [ ]
+Election Management           [ ]
+Nomination                    [ ]
+Scrutiny & Withdrawal         [ ]
+Final Candidate List          [ ]
+Voter List & Freeze           [ ]
+Online Voting                 [ ]
+Ballot Secrecy                [ ]
+Duplicate Vote Prevention     [ ]
+Vote Counting                 [ ]
+Results                       [ ]
+Notifications                 [ ]
+Support & Helpdesk            [ ]
+Admin Dashboard               [ ]
+Reports                       [ ]
+REST API                      [ ]
+Audit Logs                    [ ]
+Security                      [ ]
+Performance                   [ ]
+Backup & Recovery             [ ]
+Deployment                    [ ]
+
+SRS §25 ACCEPTANCE CRITERIA (all must pass):
+
+[ ] Member Registration and OTP Verification work successfully
+[ ] Unique Membership ID and Digital ID Card are generated
+[ ] Admin can Approve / Reject Membership
+[ ] Super Admin, Election Officer and Verification Officer
+    permissions are correctly enforced
+[ ] Admin can create Elections and Election Positions
+[ ] Candidate can submit ONLY the defined six-field Nomination Form
+[ ] Nomination Verification and Candidate Approval work
+[ ] Eligible Voter List is correctly generated and frozen
+[ ] Duplicate Voting is prevented and Secret Ballot Separation
+    is verified
+[ ] Vote Counting and Election Results are correct per defined rules
+[ ] Reports export to PDF / Excel
+[ ] Critical activities are available in Audit Logs
+
+
+============================================================
+PHASE 39 — DOCUMENTATION FINALIZATION & HANDOVER
+============================================================
+
+SRS REF: §26
+
+CREATE / MAINTAIN:
+
+/docs/
+
+PROJECT_AUDIT.md
+SRS_CLARIFICATIONS.md
+REQUIREMENTS_TRACEABILITY.md
+ARCHITECTURE.md
+DATABASE.md
+RBAC.md
+API.md
+openapi.yaml
+LOCALIZATION.md
+MEMBERSHIP_FLOW.md
+PAYMENT_FLOW.md
+ELECTION_FLOW.md
+NOMINATION_FLOW.md
+VOTER_LIST_LOGIC.md
+VOTING_AND_BALLOT_SECRECY.md
+RESULT_COUNTING.md
+NOTIFICATIONS.md
+AUDIT_LOGS.md
+SECURITY.md
+TESTING.md
+UAT_REPORT.md
+ELECTION_DAY_RUNBOOK.md
+DEPLOYMENT.md
+DEPLOYMENT_REPORT.md
+DISASTER_RECOVERY.md
+ADMIN_USER_GUIDE.md
+CHANGELOG.md
+DEVELOPMENT_STATUS.md
+
+SRS §26 DELIVERABLES CHECKLIST:
+
+[ ] Complete Responsive Web Application
+[ ] Public Website and Super Admin Panel
+[ ] Centralized Admin Panel with Role-Based Access
+[ ] Member Dashboard and Membership Registration System
+[ ] Digital Membership ID and QR Verification
+[ ] Election, Nomination and Candidate Management
+[ ] Voter Management and Online Voting System
+[ ] Election Result and Reporting System
+[ ] Payment and Notification Integrations
+[ ] Database Setup and REST API
+[ ] Source Code and Technical Documentation
+[ ] Deployment and Testing Report
+
+
+============================================================
+FUTURE PHASE (OUT OF CURRENT SCOPE) — ANDROID APPLICATION
+============================================================
+
+SRS REF: §24, §2.2
+
+DO NOT BUILD IN THIS PROJECT.
+
+The Android app will later use the SAME REST API (Phase 25)
+and the SAME central database. Possible features:
+
+Member Login
+Profile Management
+Digital Membership Card
+Renewal
+Election Notifications
+Candidate Information
+Online Voting
+Election Results
+Payment History
+Push Notifications
+
+iOS is excluded.
+
+Keep the API stateless, versioned and documented so the Android
+app can be built without backend changes.
+
+
+============================================================
+DEVELOPMENT STATUS FORMAT
+============================================================
+
+After every phase update:
+
+/docs/DEVELOPMENT_STATUS.md
+
+FORMAT:
+
+Phase:
+Name:
+
+Status:
+NOT_STARTED / IN_PROGRESS / BLOCKED / COMPLETED / NEEDS_REVIEW
+
+Completed:
+- Item
+- Item
+
+Database:
+- Changes
+
+Backend:
+- Changes
+
+API:
+- Changes
+
+Frontend:
+- Changes
+
+Localization:
+- Hindi / English keys added
+
+Tests:
+- Tests executed
+
+Issues:
+- Issues
+
+Open Business Decisions:
+- Decision (SRS ref, owner)
+
+Security:
+- Security checks
+
+Documentation:
+- Updated files
+
+Next Phase:
+- Phase number
+- Phase name
+
+
+============================================================
+FINAL BUSINESS RULES
+============================================================
+
+DO NOT CHANGE THESE WITHOUT EXPLICIT APPROVAL:
+
+SCOPE:
+
+National level only.
+No State, District or Block administration, membership,
+elections, reporting or level structure.
+
+ROLES:
+
+Super Admin
+Election Officer (assigned elections only)
+Verification Officer (assigned verification tasks only)
+Member
+Candidate
+
+REGISTRATION:
+
+Exactly the 15 SRS §4.1 fields.
+Mobile OTP verification.
+Unique Membership ID and Digital ID Card only after approval.
+
+MEMBERSHIP STATUSES:
+
+Draft, Submitted, Pending Verification, Approved, Rejected,
+Suspended, Expired
+
+DIGITAL CARD:
+
+Logo, Photo, Name, Membership Number, Designation,
+Institution, Validity, QR Verification URL.
+QR shows only organization-permitted information.
+
+MEMBER SEARCH:
+
+General search only; no filtering on member details (§5, C-05).
+
+NOMINATION:
+
+Exactly 6 fields.
+Member details auto-fetched, not re-entered.
+Only Approved and eligible members.
+Duplicate nomination for same election/post blocked.
+Fee configurable per election or post.
+Rejection reason mandatory.
+Statuses: Submitted, Payment Pending, Under Review, Approved,
+Rejected, Withdrawn.
+
+ELECTION:
+
+Positions: National President, Vice President, General Secretary
+(configured per election with seats).
+Schedule fields as SRS §8.1.
+
+VOTER LIST:
+
+Election-wise; active membership + fee status + election rules +
+minimum membership duration.
+Approve, publish, freeze.
+After freeze, change only via authorized process + audit trail.
+
+VOTING:
+
+OTP / step-up verification before voting.
+One eligible voter = one vote per contest.
+No re-voting in the same contest.
+Confirmation screen + vote confirmation reference.
+Voting window enforced; voting disabled after close.
+
+SECRET BALLOT:
+
+Voter Eligibility Ledger and Anonymous Ballot Store separate.
+No member identity or linkable identifier in ballot records.
+No relationship between ballot records and member profile.
+
+RESULTS:
+
+Automatic counting.
+Predefined tie-breaking rules.
+Verification, approval and publication.
+
+ADMINISTRATION:
+
+Maker-checker option for important election actions.
+MFA for admin accounts.
+
+COMMUNICATION:
+
+WhatsApp and Email only (plus website notifications).
+No SMS, no voice calls.
+WhatsApp only via Official Business API with user consent.
+
+PAYMENT:
+
+Razorpay or organization-approved provider.
+Registration Fee and Annual / Renewal Fee.
+Automatic receipts, refund records, reconciliation.
+
+SUPPORT CATEGORIES:
+
+Registration, Membership, Payment, Nomination, Voting, Other
+
+NON-FUNCTIONAL:
+
+Hindi and English.
+Chrome, Edge, Firefox.
+Responsive: Mobile, Tablet, Desktop.
+Page load target < 3 seconds.
+Availability target 99.5% (subject to hosting SLA).
+Automated daily backup.
+Documented and tested disaster recovery.
+Audit trail for critical actions.
+
+EXCLUDED — DO NOT BUILD (SRS §2.2):
+
+iOS application
+Android app development in this phase
+Biometric voting hardware or physical election devices
+Government Election Commission integration
+Aadhaar Authentication API
+Live election streaming
+Video conferencing
+Third-party ERP integration
+Independent legal opinion
+External cybersecurity certification
+
+
+============================================================
+BUSINESS RULES THAT MUST NOT BE INVENTED
+============================================================
+
+If not defined in the SRS, do not silently decide:
+
+1.  Organization's real name, logo and branding
+2.  Who is eligible to become a member
+3.  Membership plans, fee amounts and validity period
+4.  Membership ID / Registration Reference / Nomination ID /
+    Receipt number formats
+5.  Renewal window, grace period and effect of expiry
+6.  Re-application after rejection
+7.  Which profile corrections require re-verification
+8.  Status of bulk-imported members
+9.  Fields shown on QR verification and public candidate list
+10. GST / tax on fees; receipt vs tax invoice
+11. Refund policy (registration, renewal, nomination fees)
+12. Payment settlement and accounting treatment
+13. Candidate eligibility criteria per post
+14. Contesting multiple posts in one election
+15. Nomination edit after submission
+16. Candidate withdrawal procedure
+17. Uncontested posts / posts with no candidates
+18. Ballot order of candidates
+19. Voter eligibility rules, minimum membership duration value
+    and eligibility cut-off date
+20. Whether officials / candidates may vote
+21. Voter list publication location and visible fields
+22. Seats, selections per contest, abstain, NOTA
+23. Vote confirmation reference behaviour
+24. Visibility of live tallies / turnout during voting
+25. "Who voted" reports
+26. Tie-breaking rules
+27. Which actions require maker-checker
+28. Election cancellation, postponement, schedule change
+29. Voting window extension after outage
+30. Result dispute, recount and challenge process
+31. Ballot and personal data retention periods
+32. OTP delivery channel (SMS excluded)
+33. Admin MFA method
+34. WhatsApp BSP and email provider
+35. Support ticket statuses and handling role
+36. Contact form vs contact information
+37. RPO / RTO values
+38. Expected member count and concurrent voters (server capacity)
+39. Election levels other than National
+40. Any new election, membership or financial rule
+
+
+============================================================
+MASTER MEMBERSHIP FLOW
+============================================================
+
+Visitor
+    ↓
+Account + Mobile OTP
+    ↓
+Registration Application (Draft)
+    ↓
+Documents
+    ↓
+Membership Plan
+    ↓
+Payment (if fee applies)
+    ↓
+Submitted (Registration Reference)
+    ↓
+Pending Verification
+    ↓
+Approved / Rejected
+    ↓
+Membership ID + Digital ID Card + QR
+    ↓
+Renewal
+    ↓
+Expired / Suspended / Reactivated
+
+
+============================================================
+MASTER ELECTION FLOW
+============================================================
+
+Create Election
+    ↓
+Positions, Seats, Rules, Officers
+    ↓
+Publish Schedule (Announcement)
+    ↓
+Nomination Window
+    ↓
+Nominations (6 fields + fee)
+    ↓
+Scrutiny (Approve / Reject with reason)
+    ↓
+Withdrawal Deadline
+    ↓
+Final Candidate List → Ballot Options
+    ↓
+Voter List Generate → Approve → Publish → Freeze
+    ↓
+Voting Window
+    ↓
+Voting Closed → Ballot Box Sealed
+    ↓
+Count → Tie Handling → Verify
+    ↓
+Approve → Publish Result
+    ↓
+Result PDF + Election History
+
+
+============================================================
+VOTE SECRECY FLOW
+============================================================
+
+Member
+    ↓
+Login + Step-up OTP
+    ↓
+Eligibility Check (frozen voter list)
+    ↓
+Ballot
+    ↓
+Confirmation Screen
+    ↓
+ONE TRANSACTION:
+    ├── Voter side:  mark participation (who voted)
+    └── Ballot side: store anonymous ballot (what was chosen)
+        (no shared key, no timestamp, random ID)
+    ↓
+Vote Confirmation Reference (voter side only)
+    ↓
+Counting uses ONLY the ballot side
+
+
+============================================================
+PAYMENT FLOW
+============================================================
+
+Payable (Registration / Renewal / Nomination)
+    ↓
+Server-calculated amount
+    ↓
+Gateway Order
+    ↓
+Payment
+    ↓
+Signature + Webhook Verification
+    ↓
+Paid (idempotent)
+    ↓
+Receipt
+    ↓
+Reconciliation
+    ↓
+Refund Record (if applicable)
+
+
+============================================================
+CODE QUALITY REQUIREMENTS
+============================================================
+
+Use:
+
+SOLID
+DRY
+Clean Architecture
+Service Layer
+Enums for statuses
+Form Requests
+Policies
+Reusable Blade Components
+Translation keys (no hardcoded UI text)
+Validation
+Authorization
+Database Transactions
+Logging (without sensitive data)
+Automated Tests
+Proper Exception Handling
+
+Avoid:
+
+Huge Controllers
+Duplicate Code
+Hardcoded Fees
+Hardcoded Election Dates or Rules
+Hardcoded Membership IDs
+Business Logic in Blade
+Business Logic in JavaScript
+Fake APIs
+Fake Payment Success
+Fake OTP in Production
+Voter Identity in Ballot Records
+Logging Ballot Choices
+Time-ordered or Sequential Ballot IDs
+Security Bypass
+Untranslated Strings
+
+
+============================================================
+CLAUDE EXECUTION METHOD
+============================================================
+
+IMPORTANT:
+
+DO NOT implement all phases in one response.
+
+Work sequentially.
+
+START:
+
+PHASE 0 — PROJECT AUDIT & SRS CLARIFICATION
+
+After Phase 0 is complete:
+
+1. Show audit summary.
+2. Show architecture.
+3. Show missing features.
+4. Show risks.
+5. Show database plan.
+6. Show SRS clarifications (C-01 … C-16) and open business
+   decisions.
+7. Update documentation.
+
+Then begin Phase 1.
+
+For every subsequent phase:
+
+PLAN
+  ↓
+IMPLEMENT
+  ↓
+MIGRATE
+  ↓
+TEST
+  ↓
+FIX
+  ↓
+SECURITY CHECK
+  ↓
+DOCUMENT
+  ↓
+STATUS UPDATE
+  ↓
+NEXT PHASE
+
+If tests fail:
+STOP.
+FIX THE FAILURE.
+RUN TESTS AGAIN.
+
+If a critical security issue exists:
+STOP.
+FIX IT.
+THEN CONTINUE.
+
+If ballot secrecy could be compromised:
+STOP.
+FIX IT.
+THEN CONTINUE.
+
+If an SRS business rule is unclear:
+STOP THAT BUSINESS DECISION ONLY.
+Do not invent the rule.
+Make it configurable, document it, and continue with the rest.
+
+The final system must be:
+
+Production Ready
+Secure
+Scalable
+Responsive
+Bilingual (Hindi & English)
+API Driven (Android-ready)
+Election-Grade (one vote per contest)
+Secret-Ballot Compliant
+Auditable (tamper-evident)
+Admin Manageable
+Test Covered
+Documented
+Deployable
+
+============================================================
+START NOW
+============================================================
+
+START WITH:
+
+PHASE 0 — PROJECT AUDIT & SRS CLARIFICATION
+
+Do not implement Phase 1 until the Phase 0 audit is complete.

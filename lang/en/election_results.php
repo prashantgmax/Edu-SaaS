@@ -1,0 +1,122 @@
+<?php
+
+return [
+
+    'title' => 'Results',
+    'intro' => 'The votes are counted after voting has closed, from the sealed ballot boxes. Every step is recorded; a published result cannot be changed.',
+    'not_yet' => 'Voting has not started yet.',
+    'seats' => 'Seats',
+    'votes_cast' => 'Votes cast',
+    'turnout' => 'Turnout',
+    'eligible' => ':count members on the final voter list',
+    'rank' => 'Rank',
+    'candidate' => 'Candidate',
+    'votes' => 'Votes',
+    'votes_count' => '{1} :count vote|[0,*] :count votes',
+    'outcome' => 'Result',
+    'winner' => 'Winner',
+    'elected' => 'Elected',
+    'pending' => 'Decision needed',
+    'decided' => 'Decided',
+    'by_decision' => 'by authorized decision',
+    'box' => 'Ballot box: :ballots ballots, :participations voters, sealed: :sealed.',
+    'problems' => [
+        'count_mismatch' => 'Ballots and voters differ',
+        'damaged_ballots' => 'Changed ballots',
+        'seal_broken' => 'Seal broken',
+    ],
+    'none_pending' => 'Nothing to decide.',
+    'pending_count' => '{1} One post needs an authorized decision.|[2,*] :count posts need an authorized decision.',
+    'open_request' => 'Open request',
+    'done' => 'Done',
+    'public_page' => 'Public result page',
+    'digest' => 'Check value of the result',
+    'approval' => 'Approval',
+    'approve_note' => 'The verified result is approved exactly as shown.',
+    'published_on' => 'Published on',
+    'pdf' => 'Download result (PDF)',
+    'pdf_unavailable' => 'A PDF cannot be made yet because a name is written in Hindi (open decision C-08).',
+
+    'steps' => [
+        'title' => 'Steps',
+        'count' => 'Count the votes',
+        'decisions' => 'Ties and posts without votes',
+        'verify' => 'Verify (count again)',
+        'approve' => 'Approve the result',
+        'publish' => 'Publish the result',
+    ],
+
+    'count' => 'Count the votes',
+    'count_confirm' => 'Count the votes now? The numbers cannot be changed afterwards.',
+    'counted' => 'The votes have been counted.',
+    'verify' => 'Count again and compare',
+    'verify_note' => 'The votes are counted again from the sealed ballots; the numbers and the check value must be the same.',
+    'verified' => 'The result has been reproduced.',
+    'approve' => 'Request approval',
+    'approve_confirm' => 'Request the approval of this result?',
+    'approval_requested' => 'The approval has been requested. A second person decides.',
+    'approval_done' => 'The result has been approved.',
+    'publish' => 'Request publication',
+    'publish_confirm' => 'Request the publication of this result? A published result cannot be changed.',
+    'publication_requested' => 'The publication has been requested. A second person decides.',
+    'publication_done' => 'The result has been published.',
+
+    'tie' => [
+        'title' => 'Authorized decision',
+        'intro' => 'Equal votes for the last seat, or no votes at all: the system decides nothing. Choose who is elected (:seats), as the adopted rule says; a second person approves.',
+        'rule' => 'Adopted tie-breaking rule',
+        'no_rule' => 'No rule has been adopted for this election (BD-26).',
+        'elected' => 'Elected',
+        'request' => 'Request decision',
+        'confirm' => 'Request this decision? A second person approves it.',
+        'requested' => 'The decision has been requested. A second person decides.',
+        'done' => 'The decision has been recorded.',
+    ],
+
+    'blockers' => [
+        'voting_not_closed' => 'Voting has not closed yet.',
+        'counted' => 'The votes have been counted.',
+        'integrity' => 'A ballot box does not pass its integrity check. Nothing is counted; the people in charge have to look into it (BD-65).',
+        'not_counted' => 'The votes have not been counted yet.',
+        'not_counting' => 'This is possible only after the count and before the verification.',
+        'not_verified' => 'The result has not been verified yet.',
+        'pending_decision' => 'A post still needs an authorized decision.',
+        'approved' => 'The result has been approved.',
+        'not_approved' => 'The result has not been approved yet.',
+        'before_result_date' => 'The Result Date has not been reached.',
+        'published' => 'The result has been published.',
+    ],
+
+    'errors' => [
+        'not_reproduced' => 'The count did not give the same result. Nothing was changed; the people in charge have to look into it.',
+        'no_tie' => 'This post does not need a decision.',
+        'tie_choice' => 'Choose exactly as many of the candidates concerned as there are seats to decide.',
+    ],
+
+    'log' => [
+        'title' => 'Record',
+        'empty' => 'Nothing yet.',
+        'count_run' => 'Votes counted',
+        'verification' => 'Counted again',
+        'reproduced' => 'same result',
+        'not_reproduced' => 'NOT the same result',
+        'tie_resolution' => 'Authorized decision',
+        'approval' => 'Result approved',
+        'publication' => 'Result published',
+    ],
+
+    'public' => [
+        'title' => 'Election Results',
+        'empty' => 'No results have been published yet.',
+        'declared' => 'Published: :date',
+    ],
+
+    'notifications' => [
+        'published' => [
+            'subject' => 'Result published: :election',
+            'line' => 'The result of “:election” has been published.',
+            'view' => 'View the result',
+        ],
+    ],
+
+];
